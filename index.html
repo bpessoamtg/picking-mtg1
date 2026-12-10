@@ -925,6 +925,10 @@ input, textarea, select { font-family: inherit; font-size: inherit; }
 .feita-it.falta { color: #9a3412; background: #ffedd5; }
 .grupo-modelo { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card, #fff); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; margin: 10px 0 6px; }
 .grupo-modelo b { font-family: 'Courier New', monospace; font-size: 15px; }
+/* Letra da fixação no código da coluna: F = flange (azul), E = enterramento (vermelho) */
+.fix-f, .fix-e { font-weight: 900; border-radius: 3px; padding: 0 2px; margin: 0 1px; }
+.fix-f { color: #1d4ed8; background: #dbeafe; }
+.fix-e { color: #dc2626; background: #fee2e2; }
 .grupo-modelo span { font-size: 12px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .grupo-modelo .sap-badge { margin: 0; }
 .pint-falta { font-size: 12px; font-weight: 700; color: var(--warning); margin-top: 4px; }
@@ -4989,7 +4993,7 @@ function renderDetail(plan) {
           // Cartão do modelo, com o stock SAP uma só vez (é o mesmo material)
           const totalQty = items.reduce((sum, it) => sum + (it.qtyPedida || 0), 0);
           html += `<div class="descarga-group">
-            <div class="grupo-modelo"><b>${escHtml(grp)}</b><span>${t('grupo_ovs', { count: items.length, total: totalQty })}${sapBadge(items[0])}</span></div>`;
+            <div class="grupo-modelo"><b>${modeloHtml(grp)}</b><span>${t('grupo_ovs', { count: items.length, total: totalQty })}${sapBadge(items[0])}</span></div>`;
           items.forEach(item => { html += renderItemRow(item, plan, { hideModel: true, hideSap: true }); });
           html += '</div>';
         } else {
@@ -5352,7 +5356,7 @@ function renderItemRow(item, plan, opts) {
       ${tipoBadge}
       <div class="item-body">
         <div class="item-model-row">
-          <div class="item-model">${escHtml(item.model)}</div>
+          <div class="item-model">${modeloHtml(item.model)}</div>
           ${refHtml}
         </div>
         <div class="item-desc">${escHtml(item.desc)}</div>
@@ -5427,7 +5431,7 @@ function renderItemRow(item, plan, opts) {
       <div class="item-body" style="flex:1;min-width:0">
         <div class="item-model-row" style="align-items:baseline;flex-wrap:wrap;gap:6px">
           ${prioHtml}
-          ${opts.hideModel ? '' : `<div class="item-model" style="flex-shrink:0">${escHtml(item.model)}</div>`}
+          ${opts.hideModel ? '' : `<div class="item-model" style="flex-shrink:0">${modeloHtml(item.model)}</div>`}
           ${showDesc ? `<div style="font-size:11px;color:var(--text-muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(item.desc)}</div>` : ''}
         </div>
         <div style="font-size:13px;color:var(--text-muted);margin-top:1px">OV ${escHtml(item.ov || '—')}${botaoDesenho(item.ov)}</div>
@@ -5474,7 +5478,7 @@ function renderFeitaRow(item, plan) {
     : `<span class="feita-it falta">⚠️ ${t('intouch_falta_curto', { f: Math.min(intouchFechado(item, plan), item.qtyEntregue), t: item.qtyEntregue })}</span>`;
   return `<div class="feita-row ${itF > 0 ? 'it-falta' : ''}" onclick="${abrir}">
     <span class="feita-ok">✓</span>
-    <span class="feita-model">${escHtml(item.model)}</span>
+    <span class="feita-model">${modeloHtml(item.model)}</span>
     <span class="feita-txt">· OV ${escHtml(item.ov || '—')}${quem ? ' · ' + escHtml(quem) + ' ' + quandoCurto(quando) : ''}${item.desc ? ' · ' + escHtml(item.desc) : ''}</span>
     ${itHtml}<span class="feita-qty">${qty}${extra}</span>${del}
   </div>`;
@@ -5979,7 +5983,7 @@ function desenharFaltaIntouch() {
   linhas.sort((a, b) => diaEntrega(b.i).localeCompare(diaEntrega(a.i)));
   el.innerHTML = `<div class="intouch-lista"><div class="titulo">\u26A0\uFE0F ${t('intouch_lista_titulo', { n: linhas.length })}</div>`
     + linhas.map(({ p, i }) => `<div class="linha" onclick="closeModal('modal-entregas');openPinturaDescModal('${p.id}','${i.id}')">
-        <span>${escHtml(formatDate(diaEntrega(i) || p.data))} · OV ${escHtml(i.ov || '—')} · <b>${escHtml(i.model)}</b></span>
+        <span>${escHtml(formatDate(diaEntrega(i) || p.data))} · OV ${escHtml(i.ov || '—')} · <b>${modeloHtml(i.model)}</b></span>
         <span>${t('intouch_lista_linha', { a: i.qtyEntregue, i: intouchFechado(i, p) })}</span></div>`).join('')
     + '</div>';
 }
@@ -6061,7 +6065,7 @@ function htmlEntregasExcel(lista) {
     + lista.map(e => `<div class="entregas-linha">
       <div class="entregas-hora data">${dia(e.data)}</div>
       <div class="entregas-corpo">
-        <div class="entregas-modelo">${escHtml(e.modelo || '—')}</div>
+        <div class="entregas-modelo">${e.modelo ? modeloHtml(e.modelo) : '—'}</div>
         <div class="entregas-info">${['OV ' + escHtml(e.ov), escHtml(e.operador || '—'),
           e.grupo === 'colunas' ? t('label_colunas') : t('label_acessorios')].join(' · ')}${botaoDesenho(e.ov)}</div>
       </div>
@@ -6126,7 +6130,7 @@ function renderEntregasOv() {
       html += `<div class="entregas-linha">
         <div class="entregas-hora data">${entregas.length ? '' : '—'}</div>
         <div class="entregas-corpo">
-          <div class="entregas-modelo">${escHtml(item.model || '—')}</div>
+          <div class="entregas-modelo">${item.model ? modeloHtml(item.model) : '—'}</div>
           <div class="entregas-info">${['OV ' + escHtml(item.ov || '—'), item.desc ? escHtml(item.desc) : ''].filter(Boolean).join(' · ')}${botaoDesenho(item.ov)}</div>
           <div class="entregas-estado ${estado}">${t('entregas_ov_' + estado, { entregue: ent, pedido: ped })}</div>
         </div>
@@ -6787,7 +6791,7 @@ function openPinturaTabela(planId) {
       ${prioCell}
       <td style="${tdStyle};white-space:nowrap">${escHtml(item.descarga || '—')}</td>
       <td style="${tdStyle};white-space:nowrap;font-family:monospace">${escHtml(item.ov || '—')}</td>
-      <td style="${tdStyle};font-family:monospace;font-weight:700">${escHtml(item.model)}</td>
+      <td style="${tdStyle};font-family:monospace;font-weight:700">${modeloHtml(item.model)}</td>
       ${!isColunas ? `<td style="${tdStyle};max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${escHtml(item.desc || '—')}</td>` : ''}
       <td style="${tdStyle};text-align:right;font-weight:700">${item.qtyPedida}</td>
       <td style="${tdStyle};font-size:11px;color:var(--text-muted)">${processoPintura(item.entregueNota) ? `<span class="proc-badge ${processoPintura(item.entregueNota) === 'pronto' ? 'pronto' : ''}" style="font-size:11px;padding:1px 6px">${escHtml(item.entregueNota)}</span>` : escHtml(item.entregueNota || '—')}</td>
@@ -7082,6 +7086,16 @@ function formatTime(iso) {
   return d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
 }
 
+// Código de coluna = C + modelo (3) + fixação (E/F) + altura (2 díg.) + topo,
+// ex.: CAO8-E-08-B = Mod. CAO8, enterramento, 8 m, para braço.
+// Realça a letra da fixação para não trocar flange com enterramento.
+function modeloHtml(m) {
+  const s = String(m == null ? '' : m);
+  const r = /^(\s*C[A-Z0-9]{3})([EF])(\d{2}.*)$/i.exec(s);
+  if (!r) return escHtml(s);
+  const f = r[2].toUpperCase() === 'F';
+  return `${escHtml(r[1])}<span class="${f ? 'fix-f' : 'fix-e'}" title="${f ? 'Flange' : 'Enterramento'}">${escHtml(r[2])}</span>${escHtml(r[3])}`;
+}
 function escHtml(s) {
   if (!s) return '';
   return String(s)
