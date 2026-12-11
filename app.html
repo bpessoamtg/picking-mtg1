@@ -931,6 +931,10 @@ input, textarea, select { font-family: inherit; font-size: inherit; }
 .fix-e { color: #dc2626; background: #fee2e2; }
 .grupo-modelo span { font-size: 12px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .grupo-modelo .sap-badge { margin: 0; }
+/* A letra da fixação dentro do código não pode herdar o estilo da caixa da direita */
+.grupo-modelo b .fix-f, .grupo-modelo b .fix-e { display: inline; font-size: inherit; }
+.grupo-modelo b .fix-f { color: #1d4ed8; }
+.grupo-modelo b .fix-e { color: #dc2626; }
 .pint-falta { font-size: 12px; font-weight: 700; color: var(--warning); margin-top: 4px; }
 .pintura-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 .pintura-actions-grid .btn-sep, .pintura-actions-grid .btn-entr { width: 100%; padding: 9px 6px; font-size: 13px; }
