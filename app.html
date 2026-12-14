@@ -1558,6 +1558,31 @@ body.com-aviso-offline { padding-bottom: 56px; }
   .item-model { font-size: 20px; }
   .qty-big { font-size: 34px; }
 }
+/* =====================================================
+   MUDANÇA DE TURNO (tablets partilhados)
+===================================================== */
+#turno-overlay { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center;
+  padding: 24px; overflow-y: auto; background: linear-gradient(160deg, #123a63 0%, #092642 60%, #071d33 100%); }
+#turno-overlay.active { display: flex; }
+.turno-card { background: #fff; border-radius: 18px; padding: 36px 32px; width: 100%; max-width: 560px; box-shadow: var(--shadow-lg); font-size: 18px; }
+.turno-card h1 { font-size: 26px; color: var(--primary); text-align: center; }
+.turno-aviso { margin: 22px 0 20px; background: #fef3c7; border: 2px solid #d97706; border-radius: 12px; padding: 14px 18px; }
+.turno-aviso strong { display: block; font-size: 21px; color: #92400e; margin-bottom: 4px; }
+.turno-continuo { width: 100%; padding: 18px; border-radius: 12px; border: 3px solid #16a34a; background: #dcfce7; font-size: 21px;
+  font-weight: 700; color: #14532d; text-align: left; display: flex; gap: 14px; align-items: center; }
+.turno-continuo small { display: block; font-weight: 500; font-size: 15px; color: #166534; }
+.turno-lbl { font-size: 14px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin: 18px 0 10px; }
+.turno-nomes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.turno-nome { padding: 18px 10px; border-radius: 12px; border: 2px solid var(--border); background: #f8fafc; font-size: 21px; font-weight: 700; color: var(--text); }
+.turno-nome.sel, .turno-continuo.sel { outline: 4px solid var(--primary); outline-offset: 2px; }
+.turno-nome.sel { background: #dbeafe; color: var(--primary); }
+.turno-outro { grid-column: 1 / -1; padding: 12px; font-size: 17px; font-weight: 600; color: var(--text-muted); border: 2px dashed #cbd5e1; border-radius: 12px; background: #fff; }
+.turno-outro select { width: 100%; font-size: 18px; padding: 10px; border-radius: 8px; border: 1.5px solid var(--border); margin-top: 8px; }
+.turno-pin { display: flex; gap: 12px; }
+.turno-pin input { flex: 1; min-width: 0; padding: 16px; font-size: 26px; letter-spacing: 10px; border: 2px solid var(--primary); border-radius: 10px; text-align: center; }
+.turno-pin button { padding: 0 30px; background: var(--primary); color: #fff; font-size: 20px; font-weight: 700; border-radius: 10px; }
+.turno-erro { display: none; color: var(--danger); font-weight: 700; margin-top: 10px; text-align: center; }
+.turno-nota { margin-top: 20px; font-size: 14px; color: var(--text-muted); text-align: center; }
 </style>
 </head>
 <body>
@@ -1601,6 +1626,8 @@ body.com-aviso-offline { padding-bottom: 56px; }
     <div class="login-error" id="login-error" data-i18n="login_error">Credenciais inválidas</div>
   </div>
 </div>
+
+<div id="turno-overlay" role="dialog" aria-modal="true"></div>
 
 <!-- =====================================================
      MAIN APP SCREEN
@@ -2079,6 +2106,15 @@ const I18N = {
     login_error: 'Credenciais inválidas',
     // Header / groups
     btn_logout: 'Sair',
+    turno_titulo: 'Mudança de turno · {h}',
+    turno_texto: 'Este tablet estava com <b>{nome}</b> desde as {desde}. Quem está a usar agora?',
+    turno_continuo: 'Sou {nome} — continuo',
+    turno_continuo_sub: 'horas extra: só o PIN e volta ao mesmo ecrã',
+    turno_outra: 'Ou entra outra pessoa',
+    turno_outra_btn: 'Outra pessoa (outro departamento ou admin)',
+    turno_pin_de: 'PIN de {nome}',
+    turno_escolha: 'Toque no seu nome',
+    turno_nota: 'Tudo o que já foi gravado fica gravado. Só muda o nome com que se grava daqui para a frente.',
     label_admin_suffix: ' (Admin)',
     label_consulta_suffix: ' (consulta)',
     label_consulta: 'Consulta',
@@ -2431,6 +2467,15 @@ const I18N = {
     login_error: 'Invalid credentials',
     // Header / groups
     btn_logout: 'Log Out',
+    turno_titulo: 'Shift change · {h}',
+    turno_texto: 'This tablet was used by <b>{nome}</b> since {desde}. Who is using it now?',
+    turno_continuo: 'I am {nome} — continue',
+    turno_continuo_sub: 'overtime: just the PIN and back to the same screen',
+    turno_outra: 'Or another person logs in',
+    turno_outra_btn: 'Another person (other department or admin)',
+    turno_pin_de: 'PIN for {nome}',
+    turno_escolha: 'Tap your name',
+    turno_nota: 'Everything already saved stays saved. Only the name used from now on changes.',
     label_admin_suffix: ' (Admin)',
     label_consulta_suffix: ' (view only)',
     label_consulta: 'View only',
@@ -3894,6 +3939,7 @@ function doLogin() {
   }
   err.style.display = 'none';
   try { localStorage.setItem(SESSAO_KEY, user); } catch (e) { /* sem memória: pede o PIN da próxima vez */ }
+  marcarTurno();
   parqueSessaoPendente = abrirSessaoNoParque(user, pin);
   entrarComo(user);
 }
@@ -7233,6 +7279,110 @@ function registarUso(ecra) {
   }, true);
 })();
 
+// =====================================================
+// MUDANÇA DE TURNO (2026-12-14). Turnos 8-16, 16-24 e 0-8 (o da noite só
+// algumas semanas). Num tablet partilhado, no primeiro toque depois da troca,
+// pergunta quem está a usar: quem fica em horas extra só põe o PIN. Nunca nos
+// telemóveis (são de uma pessoa), nem para admins ou consulta, nem com uma
+// janela aberta. A hora fica guardada no aparelho e serve também ao parque
+// (mesmo domínio), que manda para aqui com #turno=parque.
+// =====================================================
+const TURNO_KEY = 'sessao_turno_desde';
+const TURNO_HORAS = [0, 8, 16];
+function marcarTurno() { try { localStorage.setItem(TURNO_KEY, String(Date.now())); } catch (e) {} }
+function ultimaTroca(agora = new Date()) {
+  const h = Math.max(...TURNO_HORAS.filter(x => x <= agora.getHours()));
+  const d = new Date(agora); d.setHours(h, 0, 0, 0); return d;
+}
+function turnoPorConfirmar() {
+  const u = state.currentUser;
+  if (!u || u.role !== 'picker') return false;
+  if (tipoAparelho() === 'telemovel') return false;
+  let desde = 0;
+  try { desde = +localStorage.getItem(TURNO_KEY) || 0; } catch (e) { return false; }
+  if (!desde) { marcarTurno(); return false; }   // sessão antiga sem hora: conta a partir de agora
+  return desde < ultimaTroca().getTime();
+}
+function janelaAberta() {
+  return !!document.querySelector('.modal-overlay.active');
+}
+let turnoEscolhido = null;
+let turnoVoltarParque = false;
+function mostrarTurno() {
+  const u = state.currentUser;
+  const ov = document.getElementById('turno-overlay');
+  if (!u || ov.classList.contains('active')) return;
+  let desde = 0; try { desde = +localStorage.getItem(TURNO_KEY) || 0; } catch (e) {}
+  const hh = d => String(d.getHours()).padStart(2, '0') + 'h' + String(d.getMinutes()).padStart(2, '0');
+  const doGrupo = Object.keys(USERS).filter(k => USERS[k].role === 'picker' && USERS[k].group === u.group);
+  const outros = Object.keys(USERS).filter(k => !doGrupo.includes(k) && USERS[k].role !== 'viewer');
+  ov.innerHTML = `<div class="turno-card">
+    <h1>Expedição MTG1 - M3</h1>
+    <div class="turno-aviso"><strong>🔄 ${t('turno_titulo', { h: hh(ultimaTroca()) })}</strong>
+      ${t('turno_texto', { nome: escHtml(u.name), desde: desde ? hh(new Date(desde)) : '—' })}</div>
+    <button class="turno-continuo" data-u="${escHtml(u.username)}" onclick="escolherTurno(this.dataset.u, this)">
+      <span style="font-size:30px">⏱️</span><span>${t('turno_continuo', { nome: escHtml(u.name) })}<small>${t('turno_continuo_sub')}</small></span></button>
+    <div class="turno-lbl">${t('turno_outra')}</div>
+    <div class="turno-nomes">
+      ${doGrupo.filter(k => k !== u.username).map(k => `<button class="turno-nome" data-u="${escHtml(k)}" onclick="escolherTurno(this.dataset.u, this)">${escHtml(USERS[k].name)}</button>`).join('')}
+      <div class="turno-outro">${t('turno_outra_btn')}
+        <select onchange="if (this.value) escolherTurno(this.value, null)"><option value="">—</option>
+          ${outros.map(k => `<option value="${escHtml(k)}">${escHtml(USERS[k].name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="turno-lbl" id="turno-pin-lbl">${t('turno_escolha')}</div>
+    <div class="turno-pin"><input type="password" id="turno-pin" inputmode="numeric" autocomplete="off" placeholder="••••"
+      onkeydown="if (event.key === 'Enter') confirmarTurno()"><button onclick="confirmarTurno()">${t('login_button')}</button></div>
+    <div class="turno-erro" id="turno-erro">${t('login_error')}</div>
+    <p class="turno-nota">${t('turno_nota')}</p>
+  </div>`;
+  turnoEscolhido = null;
+  ov.classList.add('active');
+  registarUso('troca_turno');
+}
+function escolherTurno(user, btn) {
+  turnoEscolhido = user;
+  document.querySelectorAll('#turno-overlay .sel').forEach(b => b.classList.remove('sel'));
+  if (btn) btn.classList.add('sel');
+  else document.querySelector('#turno-overlay select').value = user;
+  if (btn) document.querySelector('#turno-overlay select').value = '';
+  document.getElementById('turno-pin-lbl').textContent = t('turno_pin_de', { nome: USERS[user].name });
+  document.getElementById('turno-erro').style.display = 'none';
+  const pin = document.getElementById('turno-pin'); pin.value = ''; pin.focus();
+}
+function confirmarTurno() {
+  const pinEl = document.getElementById('turno-pin');
+  const erro = document.getElementById('turno-erro');
+  const user = turnoEscolhido, pin = pinEl.value.trim();
+  if (!user) { document.getElementById('turno-pin-lbl').style.color = 'var(--danger)'; return; }
+  if (!USERS[user] || USERS[user].pin !== pin) { erro.style.display = 'block'; pinEl.value = ''; pinEl.focus(); return; }
+  const ov = document.getElementById('turno-overlay');
+  ov.classList.remove('active'); ov.innerHTML = '';
+  const voltar = turnoVoltarParque; turnoVoltarParque = false;
+  if (user === state.currentUser.username) {
+    marcarTurno();                                  // horas extra: fica tudo como estava
+    if (voltar) window.location.href = PARQUE_URL;
+    return;
+  }
+  doLogout();
+  document.getElementById('login-user').value = user;
+  document.getElementById('login-pin').value = pin;
+  doLogin();
+  document.getElementById('login-pin').value = '';
+  if (voltar && PARQUE_UTILIZADORES[user]) irParaParque();
+}
+// O primeiro toque depois da troca abre o ecrã em vez de fazer o que tocava
+document.addEventListener('pointerdown', ev => {
+  if (ev.target.closest && ev.target.closest('#turno-overlay')) return;
+  if (janelaAberta() || !turnoPorConfirmar()) return;
+  ev.preventDefault(); ev.stopPropagation();
+  mostrarTurno();
+}, true);
+document.addEventListener('click', ev => {
+  // o clique que vem a seguir ao toque que abriu o ecrã não pode chegar à app
+  const ov = document.getElementById('turno-overlay');
+  if (ov.classList.contains('active') && !ov.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); }
+}, true);
+
 // Quem já tinha entrado neste aparelho volta direto à app, sem PIN
 (function retomarSessao() {
   let guardado = null;
@@ -7243,6 +7393,11 @@ function registarUso(ecra) {
     if (guardado) { try { localStorage.setItem(SESSAO_KEY, guardado); } catch (e) {} }
   }
   if (guardado && USERS[guardado]) entrarComo(guardado);
+  if (/turno=parque/.test(location.hash)) {
+    history.replaceState(null, '', location.pathname + location.search);
+    if (state.currentUser && turnoPorConfirmar()) { turnoVoltarParque = true; mostrarTurno(); }
+    else if (state.currentUser) { marcarTurno(); window.location.href = PARQUE_URL; }   // nada a perguntar aqui: não volta a saltar
+  }
 })();
 </script>
 </body>
