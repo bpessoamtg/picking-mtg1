@@ -4129,6 +4129,7 @@ function populateWeekSelect(tipo) {
 function setWeekFilter(tipo, val) {
   state.dateFilters[tipo] = val;
   renderList(tipo);
+  updateBadges();
 }
 
 function setCargaFilter(val, btn) {
@@ -4137,6 +4138,7 @@ function setCargaFilter(val, btn) {
     .forEach(b => b.classList.toggle('active', b === btn));
   document.getElementById('carga-search-bar').style.display = val === 'todos' ? 'flex' : 'none';
   renderList('carga');
+  updateBadges();
 }
 
 function applyCargaSearch() {
@@ -4689,14 +4691,12 @@ function renderPlanCard(plan) {
   </div>`;
 }
 
+// Contador do separador: só os planos por acabar do filtro em vista
+// (Hoje / Amanhã / semana escolhida...), não todos os de sempre
 function updateBadges() {
-  const today = todayStr();
   ['carga', 'pintura'].forEach(tipo => {
-    const active = plans.filter(p => {
-      if (p.tipo !== tipo) return false;
-      if (!planVisibleToUser(p)) return false;
-      return p.status !== 'pronto';
-    }).length;
+    const active = filterPlansByDate(tipo, state.dateFilters[tipo])
+      .filter(p => estadoPlano(p).cls !== 'pronto').length;
     const badge = document.getElementById('badge-' + tipo);
     badge.textContent = active;
     badge.classList.toggle('has-count', active > 0);
@@ -7180,6 +7180,58 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
     .catch(e => console.warn('Service worker:', e.message));
 }
+
+// =====================================================
+// REGISTO DE UTILIZAÇÃO (4 semanas, desde 2026-12-14): que ecrãs se abrem,
+// por quem e em que aparelho. Serve só para decidir o que manter ou retirar.
+// Nunca bloqueia nem avisa: se falhar, perde-se o registo e mais nada.
+// =====================================================
+const USO_ATE = '2027-01-12';
+const usoUltimo = {};
+function tipoAparelho() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (w < 700 || h < 600) return 'telemovel';
+  return w >= 1100 ? 'pc' : 'tablet';
+}
+function registarUso(ecra) {
+  try {
+    if (!state.currentUser || todayStr() > USO_ATE || semRede()) return;
+    const agora = Date.now();
+    if (usoUltimo[ecra] && agora - usoUltimo[ecra] < 20000) return;   // o mesmo ecrã aberto de seguida conta uma vez
+    usoUltimo[ecra] = agora;
+    fetch(SB_API + '/uso_apps', {
+      method: 'POST',
+      headers: { ...SB_HDR, Prefer: 'return=minimal' },
+      body: JSON.stringify({ app: 'picking', utilizador: state.currentUser.username, ecra, aparelho: tipoAparelho() }),
+    }).catch(() => {});
+  } catch (e) { /* nunca interfere com a app */ }
+}
+(function instrumentarUso() {
+  const nomes = {
+    abrirConsultaSap: 'stock_sap', abrirImportSap: 'importar_sap', abrirEntregasPintura: 'entregas',
+    openPinturaTabela: 'tabela', openPdfViewer: 'pdf', openEmailModal: 'email', openObservacaoModal: 'observacao',
+    openNewPlanModal: 'novo_plano', openAddLinhasPintura: 'mais_linhas', abrirPesquisaDesenho: 'desenho_pesquisa',
+    openPinturaDescModal: 'linha_pintura', openRenamePlanoModal: 'renomear', openUndoConfirm: 'anular', abrirNovidade: 'aviso_novidade',
+  };
+  Object.entries(nomes).forEach(([fn, ecra]) => {
+    const orig = window[fn];
+    if (typeof orig !== 'function') return;
+    window[fn] = function (...a) { registarUso(ecra); return orig.apply(this, a); };
+  });
+  const origTab = window.switchTab;
+  window.switchTab = function (tab, ...r) { registarUso('separador_' + tab); return origTab.call(this, tab, ...r); };
+  const origDet = window.openDetail;
+  window.openDetail = function (planId, ...r) {
+    const p = plans.find(x => x.id === planId);
+    registarUso('plano_' + (p ? p.tipo : '?'));
+    return origDet.call(this, planId, ...r);
+  };
+  // Botões "📐 Desenho" (ligações mtg1desenho:)
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('a[href^="mtg1desenho:"]');
+    if (a) registarUso('desenho');
+  }, true);
+})();
 
 // Quem já tinha entrado neste aparelho volta direto à app, sem PIN
 (function retomarSessao() {
