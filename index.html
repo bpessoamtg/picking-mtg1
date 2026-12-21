@@ -7469,11 +7469,18 @@ function serrPendentes() {
   }).filter(p => p.resta > 0);
 }
 
-function serrNormModelo(m) { return String(m || '').toUpperCase().replace(/\s+/g, '').replace(/_V$/, ''); }
+// O _V conta: a variante (alteração) tem desenho próprio, diferente do modelo base
+function serrNormModelo(m) { return String(m || '').toUpperCase().replace(/\s+/g, ''); }
+// Desenho com OV e modelo: só nessa OV e nesse modelo. Só com OV: toda a OV.
+// Só com modelo: esse modelo em qualquer OV.
 function serrDesenhosDe(ov, modelo) {
-  const m = serrNormModelo(modelo);
-  return serr.desenhos.filter(d => (d.ov && ov && String(d.ov).trim() === String(ov).trim()) ||
-                                   (d.modelo && m && serrNormModelo(d.modelo) === m));
+  const m = serrNormModelo(modelo), o = String(ov || '').trim();
+  return serr.desenhos.filter(d => {
+    const okOv = !!(d.ov && o && String(d.ov).trim() === o);
+    const okMod = !!(d.modelo && m && serrNormModelo(d.modelo) === m);
+    if (d.ov && d.modelo) return okOv && okMod;
+    return d.ov ? okOv : okMod;
+  });
 }
 function serrUrlDesenho(d) {
   return SUPABASE_URL + '/storage/v1/object/public/' + SERR_BUCKET + '/' + encodeURIComponent(d.caminho);
@@ -8106,7 +8113,7 @@ function serrAdminRender() {
       <input id="serr-up-ficheiro" type="file" accept="application/pdf" style="grid-column:1/-1">
     </div>
     <button class="serr-btn serr-b-pri" style="width:auto;padding:9px 16px;font-size:14px" id="serr-up-ok" onclick="serrCarregarDesenho()">⬆ Carregar PDF</button>
-    <span class="serr-sub">Aparece "📐 Desenho" nos telemóveis nas linhas com a mesma OV ou o mesmo modelo.</span>` : ''}
+    <span class="serr-sub">Com OV e modelo: só nessa OV e modelo. Só OV: toda a OV. Só modelo: esse modelo em qualquer OV.</span>` : ''}
     ${serr.desenhos.map(d => `<div class="serr-pdf"><div class="ic">PDF</div><div style="flex:1">
       <a href="${serrUrlDesenho(d)}" target="_blank" rel="noopener">${d.ov ? 'OV ' + escHtml(d.ov) : ''}${d.ov && d.modelo ? ' · ' : ''}${d.modelo ? escHtml(d.modelo) : ''}</a>
       ${d.titulo ? ' — ' + escHtml(d.titulo) : ''}<div class="serr-sub">${escHtml(serrNome(d.carregado_por))} · ${serrDdMm(d.carregado_em)}${d.tamanho ? ' · ' + Math.round(d.tamanho / 1024) + ' KB' : ''}</div></div>
