@@ -7533,7 +7533,8 @@ function serrRender() {
   let h = '';
   if (curso) h += serrCartaoCurso(curso);
   pausados.forEach(t => { h += serrCartaoPausa(t); });
-  h += `<button class="serr-btn serr-b-pri" onclick="serrAbrirOutro()">＋ Outro trabalho (procurar OF ou OV)</button>`;
+  h += `<button class="serr-btn serr-b-pri" onclick="serrAbrirOutro()">＋ Outro trabalho (procurar OF ou OV)</button>
+    <button class="serr-btn serr-b-linha" style="margin-top:8px" onclick="serrAbrirCesta()">🧺 Reforço de cesta</button>`;
   const nPend = pend.filter(p => p.livre > 0).length;
   h += `<div class="serr-tabs">
     <button class="${serr.tab === 'pend' ? 'on' : ''}" onclick="serr.tab='pend';serrRender()">Pendentes da linha${nPend ? `<span class="serr-n">${nPend}</span>` : ''}</button>
@@ -7745,7 +7746,7 @@ async function serrConfirmarIniciar() {
 
 // ---------- outro trabalho (pintura, parque, expedição, ...) ----------
 function serrAbrirOutro() {
-  serr.form = { tipo: 'outro', origem: null, termo: '', res: null, sel: null, manual: '', trabalho: null, qtd: 1, procurando: false };
+  serr.form = { tipo: 'outro', origem: null, termo: '', res: null, sel: null, manual: '', trabalho: null, qtd: 1, procurando: false, semDoc: false };
   serrRenderOutro();
   openModal('modal-serr-outro');
   registarUso('serr_outro');
@@ -7765,17 +7766,26 @@ function serrRenderOutro() {
     res = `<div class="serr-nota aviso">Não encontrei "${escHtml(f.termo)}" nas OFs de colunas desde 2025. Escreva o modelo:</div>
       <input class="serr-input" id="serr-out-manual" placeholder="Modelo, ex.: CLC6F04D_V" value="${escHtml(f.manual)}" oninput="serr.form.manual=this.value" style="margin-top:6px">`;
   }
+  if (f.semDoc) {
+    res = `<div class="serr-nota">Sem OV nem OF: escreva o modelo ou o que é (ex.: braço duplo, peça da expedição).</div>
+      <input class="serr-input" id="serr-out-manual" placeholder="Modelo ou descrição" value="${escHtml(f.manual)}" oninput="serr.form.manual=this.value" style="margin-top:6px">`;
+  }
+  const procura = f.semDoc
+    ? `<div class="serr-lbl">Coluna / peça</div>${res}
+       <button class="serr-link" style="margin:6px 0 0" onclick="serrSemDoc(false)">← Procurar por OF ou OV</button>`
+    : `<div class="serr-lbl">OF ou OV</div>
+    <div class="serr-procura"><input id="serr-out-termo" inputmode="numeric" placeholder="ex.: 267916 ou 2610286" value="${escHtml(f.termo)}"
+      onkeydown="if(event.key==='Enter')serrProcurar()"><button onclick="serrProcurar()">🔍</button></div>
+    ${res}
+    <button class="serr-link" style="margin:8px 0 0" onclick="serrSemDoc(true)">Sem OV nem OF? Escrever à mão</button>`;
   const aviso = f.trabalho === 'Alterar coluna' ? '<div class="serr-nota">"Alterar coluna" conta sempre como Parque (stock).</div>' : '';
   document.getElementById('serr-outro-corpo').innerHTML = `
     <div class="modal-top"><div class="modal-title">Outro trabalho</div><button class="btn-close" onclick="closeModal('modal-serr-outro');serr.form=null">✕</button></div>
     <div class="serr-lbl" style="margin-top:0">De onde vem a coluna?</div>
     ${serrChipsHtml(SERR_ORIGENS, f.origem, 'serrOutroOrigem')}
-    <div class="serr-lbl">OF ou OV</div>
-    <div class="serr-procura"><input id="serr-out-termo" inputmode="numeric" placeholder="ex.: 267916 ou 2610286" value="${escHtml(f.termo)}"
-      onkeydown="if(event.key==='Enter')serrProcurar()"><button onclick="serrProcurar()">🔍</button></div>
-    ${res}
+    ${procura}
     <div class="serr-lbl">Trabalho</div>
-    ${serrChipsHtml(SERR_TRABALHOS, f.trabalho, 'serrOutroTrabalho')}
+    ${serrChipsHtml(SERR_TRABALHOS.filter(x => x !== 'Reforço cesta'), f.trabalho, 'serrOutroTrabalho')}
     ${aviso}
     <div class="serr-lbl">Quantidade</div>
     ${serrStepHtml('serr-out-qtd', f.qtd, 0)}
@@ -7790,6 +7800,14 @@ function serrGuardarCampos() {
   const o = document.getElementById('serr-out-obs'); if (o) f.obs = o.value;
 }
 function serrRepor() { serrRenderOutro(); const o = document.getElementById('serr-out-obs'); if (o && serr.form.obs) o.value = serr.form.obs; }
+function serrSemDoc(v) {
+  serrGuardarCampos();
+  serr.form.semDoc = v;
+  serr.form.sel = null;
+  if (v) serr.form.res = null;
+  serrRepor();
+  if (v) { const m = document.getElementById('serr-out-manual'); if (m) m.focus(); }
+}
 function serrOutroOrigem(v) { serrGuardarCampos(); serr.form.origem = v; serrRepor(); }
 function serrOutroTrabalho(v) {
   serrGuardarCampos();
@@ -7828,7 +7846,9 @@ async function serrConfirmarOutro() {
   const qtd = f.qtd;
   if (!f.origem) { showToast('Escolha de onde vem a coluna.'); return; }
   let ov = null, of = null, modelo = '', designacao = null;
-  if (f.res && f.res.length) {
+  if (f.semDoc) {
+    modelo = (f.manual || '').trim().toUpperCase();
+  } else if (f.res && f.res.length) {
     if (f.sel == null) { showToast('Toque na coluna da lista.'); return; }
     const r = f.res[f.sel];
     ov = r.ov; of = r.of; modelo = r.modelo; designacao = r.designacao;
@@ -7836,7 +7856,7 @@ async function serrConfirmarOutro() {
     modelo = (f.manual || '').trim().toUpperCase();
     if (/^\d{6}$/.test(f.termo)) of = f.termo; else if (f.termo) ov = f.termo;
   }
-  if (!modelo) { showToast(f.res ? 'Escreva o modelo.' : 'Procure a OF ou a OV primeiro.'); return; }
+  if (!modelo) { showToast(f.semDoc || f.res ? 'Escreva o modelo ou o que é.' : 'Procure a OF ou a OV, ou toque em "Sem OV nem OF".'); return; }
   if (!f.trabalho) { showToast('Escolha o trabalho.'); return; }
   if (!(qtd >= 1)) { showToast('Indique a quantidade.'); return; }
   const btn = document.getElementById('serr-out-ok');
@@ -7845,6 +7865,35 @@ async function serrConfirmarOutro() {
     await serrComecar({ origem: f.origem, ov, of, modelo, designacao, trabalho: f.trabalho, qtd_prevista: qtd,
       observacoes: (f.obs || '').trim() || null });
     closeModal('modal-serr-outro');
+    serr.form = null;
+  } catch (e) { showToast('Não gravou: ' + e.message); btn.disabled = false; }
+  serrRender();
+}
+
+// ---------- reforço de cesta: sem OV nem OF, só o número da cesta ----------
+// Na Tabela10 fica como sempre: MODELO "CESTA P129", trabalho Reforço cesta, origem Expedição
+function serrAbrirCesta() {
+  serr.form = { tipo: 'cesta' };
+  document.getElementById('serr-iniciar-corpo').innerHTML = `
+    <div class="modal-top"><div class="modal-title">🧺 Reforço de cesta</div><button class="btn-close" onclick="closeModal('modal-serr-iniciar');serr.form=null">✕</button></div>
+    <div class="serr-lbl" style="margin-top:0">Número da cesta</div>
+    <div class="serr-procura"><input id="serr-cesta-nr" placeholder="ex.: P129 ou G14" autocapitalize="characters"
+      onkeydown="if(event.key==='Enter')serrConfirmarCesta()"></div>
+    <input class="serr-input" id="serr-cesta-obs" placeholder="Nota (opcional)" style="margin-top:10px">
+    <button class="serr-btn serr-b-ok" style="margin-top:12px" id="serr-cesta-ok" onclick="serrConfirmarCesta()">▶ Iniciar</button>`;
+  openModal('modal-serr-iniciar');
+  setTimeout(() => { const i = document.getElementById('serr-cesta-nr'); if (i) i.focus(); }, 300);
+  registarUso('serr_cesta');
+}
+async function serrConfirmarCesta() {
+  const nr = document.getElementById('serr-cesta-nr').value.trim().toUpperCase().replace(/^CESTA\s*/, '');
+  if (!nr) { showToast('Escreva o número da cesta.'); return; }
+  const btn = document.getElementById('serr-cesta-ok');
+  btn.disabled = true;
+  try {
+    await serrComecar({ origem: 'Expedição', ov: null, of: null, modelo: 'CESTA ' + nr, designacao: null,
+      trabalho: 'Reforço cesta', qtd_prevista: 1, observacoes: document.getElementById('serr-cesta-obs').value.trim() || null });
+    closeModal('modal-serr-iniciar');
     serr.form = null;
   } catch (e) { showToast('Não gravou: ' + e.message); btn.disabled = false; }
   serrRender();
