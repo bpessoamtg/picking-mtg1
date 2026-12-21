@@ -1583,6 +1583,99 @@ body.com-aviso-offline { padding-bottom: 56px; }
 .turno-pin button { padding: 0 30px; background: var(--primary); color: #fff; font-size: 20px; font-weight: 700; border-radius: 10px; }
 .turno-erro { display: none; color: var(--danger); font-weight: 700; margin-top: 10px; text-align: center; }
 .turno-nota { margin-top: 20px; font-size: 14px; color: var(--text-muted); text-align: center; }
+/* =====================================================
+   SERRALHARIA (2026-12-21): ecrã dos serralheiros e painel dos admins
+===================================================== */
+#screen-serr { background: var(--bg); }
+.serr-hdr { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+.serr-hdr b { font-size: 17px; display: block; }
+.serr-hdr span { font-size: 13px; opacity: .85; }
+.serr-hdr button { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+#serr-corpo { padding: 12px; width: 100%; max-width: 640px; margin: 0 auto; padding-bottom: 40px; }
+.serr-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border-radius: 12px; font-weight: 700; padding: 14px; font-size: 16px; border: 0; color: #fff; cursor: pointer; font-family: inherit; }
+.serr-btn:disabled { opacity: .5; }
+.serr-b-pri { background: var(--primary); }
+.serr-b-ok { background: var(--success); }
+.serr-b-warn { background: var(--warning); }
+.serr-b-linha { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+.serr-b-cinza { background: #e2e8f0; color: #334155; }
+.serr-tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 3px; margin: 12px 0 10px; }
+.serr-tabs button { flex: 1; text-align: center; padding: 9px 4px; border-radius: 8px; font-weight: 600; font-size: 14px; color: #475569; border: 0; background: none; font-family: inherit; }
+.serr-tabs button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.serr-n { display: inline-block; background: var(--danger); color: #fff; border-radius: 9px; padding: 0 6px; font-size: 11.5px; margin-left: 4px; }
+.serr-card { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px; margin-bottom: 9px; }
+.serr-ch { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.serr-mod { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 15.5px; }
+.serr-sub { font-size: 12.5px; color: var(--text-muted); }
+.serr-tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: middle; background: #e2e8f0; color: #334155; }
+.serr-tag.g { background: #ccfbf1; color: #0f766e; }
+.serr-tag.pp { background: #ede9fe; color: #6d28d9; }
+.serr-tag.pdm { background: #dbeafe; color: #1d4ed8; }
+.serr-tag.mod { background: #ffedd5; color: #c2410c; }
+.serr-ln { display: flex; align-items: center; gap: 8px; border-top: 1px solid #eef2f7; padding: 8px 0 2px; margin-top: 7px; }
+.serr-q { font-weight: 800; font-size: 17px; min-width: 40px; }
+.serr-m { flex: 1; font-size: 14px; min-width: 0; }
+.serr-m i { display: block; font-style: normal; font-size: 11.5px; color: var(--text-muted); }
+.serr-m i.velho { color: var(--danger); font-weight: 700; }
+.serr-ini { background: var(--success); color: #fff; border: 0; border-radius: 9px; padding: 9px 12px; font-weight: 700; font-size: 14px; font-family: inherit; }
+.serr-ocupado { font-size: 12px; font-weight: 700; color: var(--success); text-align: right; }
+.serr-obs { background: var(--warning-light); color: #92400e; font-size: 12.5px; border-radius: 7px; padding: 4px 8px; margin-top: 6px; }
+.serr-des { color: var(--primary); font-weight: 700; font-size: 13px; background: none; border: 0; padding: 0 0 0 6px; font-family: inherit; text-decoration: underline; }
+.serr-curso { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.1); padding: 14px 16px; border-left: 6px solid var(--success); margin-bottom: 12px; }
+.serr-curso.pausa { border-left-color: var(--warning); }
+.serr-estado { font-size: 12.5px; font-weight: 700; color: var(--success); }
+.serr-curso.pausa .serr-estado { color: var(--warning); }
+.serr-relogio { font-size: 50px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 8px 0 0; letter-spacing: 1px; }
+.serr-mini { font-size: 12.5px; color: var(--text-muted); text-align: center; }
+.serr-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.serr-acoes .serr-btn { padding: 13px 8px; font-size: 15px; }
+.serr-link { background: none; border: 0; color: var(--text-muted); font-size: 13px; text-decoration: underline; padding: 8px 0 0; font-family: inherit; display: block; margin: 0 auto; }
+.serr-vazio { text-align: center; color: var(--text-muted); padding: 28px 10px; font-size: 14px; }
+.serr-rodape { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 14px; }
+.serr-lbl { font-size: 13px; font-weight: 700; color: #334155; margin: 14px 2px 6px; }
+.serr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.serr-chips button { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 18px; padding: 7px 11px; font-size: 13.5px; font-weight: 600; color: var(--text); font-family: inherit; }
+.serr-chips button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.serr-procura { display: flex; gap: 8px; }
+.serr-procura input, .serr-input { flex: 1; width: 100%; border: 2px solid var(--primary); border-radius: 12px; padding: 11px 13px; font-size: 17px; font-weight: 600; font-family: inherit; }
+.serr-input { border-width: 1.5px; border-color: #cbd5e1; font-weight: 400; font-size: 15px; }
+.serr-procura button { border: 0; background: var(--primary); color: #fff; border-radius: 12px; padding: 0 16px; font-size: 16px; font-weight: 700; font-family: inherit; }
+.serr-item { background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; }
+.serr-item.on { border-color: var(--primary); background: #eff6ff; }
+.serr-step { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px 0; }
+.serr-step button { width: 54px; height: 54px; border-radius: 12px; background: #e2e8f0; font-size: 28px; font-weight: 700; border: 0; font-family: inherit; color: var(--text); }
+.serr-step input { font-size: 38px; font-weight: 800; width: 100px; text-align: center; border: 0; background: none; font-family: inherit; color: var(--text); }
+.serr-nota { font-size: 12.5px; color: #475569; background: #f1f5f9; border-radius: 8px; padding: 7px 9px; margin-top: 8px; }
+.serr-nota.aviso { background: #fff7ed; color: #9a3412; }
+/* Painel (admins) */
+#serr-admin { padding: 14px 16px 40px; }
+.serr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.serr-kpi { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; }
+.serr-kpi .t { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+.serr-kpi .v { font-size: 30px; font-weight: 800; margin: 4px 0 2px; }
+.serr-kpi .s { font-size: 13px; color: #475569; }
+.serr-grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 12px; }
+.serr-bloco { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; overflow-x: auto; }
+.serr-bloco h3 { margin: 0 0 10px; font-size: 15px; }
+.serr-tab { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.serr-tab th { text-align: left; color: var(--text-muted); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--border); padding: 5px 6px; white-space: nowrap; }
+.serr-tab td { padding: 6px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.serr-tab .r { text-align: right; }
+.serr-tab .mono { font-family: ui-monospace, Consolas, monospace; }
+.serr-tab button { font-size: 12.5px; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--primary); font-weight: 600; font-family: inherit; cursor: pointer; }
+.serr-barras { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 6px 2px 0; border-bottom: 1px solid var(--border); }
+.serr-dia { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; position: relative; }
+.serr-dia div { border-radius: 3px 3px 0 0; }
+.serr-dia b { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; color: #334155; }
+.serr-dl { display: flex; gap: 8px; padding: 4px 2px 0; }
+.serr-dl span { flex: 1; text-align: center; font-size: 11px; color: var(--text-muted); }
+.serr-leg { display: flex; gap: 14px; font-size: 12px; color: #475569; margin-top: 8px; flex-wrap: wrap; }
+.serr-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.serr-up { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.serr-up input { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit; min-width: 0; }
+.serr-pdf { display: flex; align-items: center; gap: 10px; border-top: 1px solid #f1f5f9; padding: 7px 0; font-size: 13.5px; }
+.serr-pdf .ic { width: 30px; height: 36px; background: #fee2e2; color: #b91c1c; border-radius: 4px; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+.serr-pdf a { color: var(--primary); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -1608,6 +1701,10 @@ body.com-aviso-offline { padding-bottom: 56px; }
         <optgroup label="Colunas" data-i18n-attr="label:label_colunas">
           <option value="Bruno">Bruno</option>
           <option value="Custódio">Custódio</option>
+        </optgroup>
+        <optgroup label="Serralharia">
+          <option value="Emerson">Emerson</option>
+          <option value="Nuno">Nuno</option>
         </optgroup>
         <optgroup label="Consulta" data-i18n-attr="label:label_consulta">
           <option value="GP">GP</option>
@@ -1682,6 +1779,9 @@ body.com-aviso-offline { padding-bottom: 56px; }
     <button class="tab-btn" id="tab-dashboard-btn" onclick="switchTab('dashboard')">
       <span data-i18n="tab_dashboard">📊 Dashboard</span>
     </button>
+    <button class="tab-btn" id="tab-serr-btn" onclick="switchTab('serr')" style="display:none">
+      <span>🔧 Serralharia</span>
+    </button>
   </div>
 
   <!-- Carga Tab -->
@@ -1722,6 +1822,38 @@ body.com-aviso-offline { padding-bottom: 56px; }
   <div class="tab-content" id="tab-dashboard">
     <div id="dashboard-content"></div>
   </div>
+
+  <!-- Serralharia (admin / consulta) -->
+  <div class="tab-content" id="tab-serr">
+    <div id="serr-admin"></div>
+  </div>
+</div>
+
+<!-- =====================================================
+     SERRALHARIA (serralheiros): pendentes, trabalho em curso, feitos hoje
+===================================================== -->
+<div id="screen-serr" class="screen">
+  <div class="serr-hdr">
+    <div><b>Serralharia</b><span id="serr-quem">—</span></div>
+    <button onclick="doLogout()">Sair</button>
+  </div>
+  <div id="serr-corpo"></div>
+</div>
+
+<div class="modal-overlay" id="modal-serr-iniciar" onclick="handleOverlayClick(event,'modal-serr-iniciar')">
+  <div class="modal-sheet"><div id="serr-iniciar-corpo"></div></div>
+</div>
+<div class="modal-overlay" id="modal-serr-outro" onclick="handleOverlayClick(event,'modal-serr-outro')">
+  <div class="modal-sheet" style="min-height:85vh"><div id="serr-outro-corpo"></div></div>
+</div>
+<div class="modal-overlay" id="modal-serr-terminar" onclick="handleOverlayClick(event,'modal-serr-terminar')">
+  <div class="modal-sheet"><div id="serr-terminar-corpo"></div></div>
+</div>
+<div class="modal-overlay" id="modal-serr-desenhos" onclick="handleOverlayClick(event,'modal-serr-desenhos')">
+  <div class="modal-sheet"><div id="serr-desenhos-corpo"></div></div>
+</div>
+<div class="modal-overlay" id="modal-serr-editar" onclick="handleOverlayClick(event,'modal-serr-editar')">
+  <div class="modal-sheet"><div id="serr-editar-corpo"></div></div>
 </div>
 
 <!-- =====================================================
@@ -2090,6 +2222,9 @@ const USERS = {
   // Gestores de produto: só consulta (vê tudo como o admin, não grava nada)
   GP:      { pin: '0000', role: 'viewer', name: 'GP' },
   Custódio:{ pin: '2222', role: 'picker', group: 'colunas', name: 'Custódio' },
+  // Serralheiros: só veem o ecrã da serralharia (registo de retrabalhos e alterações)
+  Emerson: { pin: '1111', role: 'serralheiro', name: 'Emerson' },
+  Nuno:    { pin: '2222', role: 'serralheiro', name: 'Nuno' },
 };
 
 // =====================================================
@@ -3984,6 +4119,7 @@ function entrarComo(user) {
   state.currentUser = { username: user, ...found };
   state.lang = found.lang || 'pt';
   applyI18n();
+  if (found.role === 'serralheiro') { serrEntrar(); return; }
   // Admins default to 'todos', pickers already have group
   state.groupView = veTudo(found) ? 'todos' : found.group;
 
@@ -4026,7 +4162,8 @@ function doLogout() {
   state.currentUser = null;
   state.lang = 'pt';
   applyI18n();
-  if (state.activeTab === 'dashboard') switchTab('carga');
+  if (state.activeTab === 'dashboard' || state.activeTab === 'serr') switchTab('carga');
+  serrSair();
   document.getElementById('screen-app').classList.remove('active');
   document.getElementById('screen-login').classList.add('active');
   document.getElementById('login-pin').value = '';
@@ -4086,6 +4223,7 @@ async function showApp() {
 
   const isAdmin = u.role === 'admin';
   document.getElementById('group-toggle').style.display = veTudo(u) ? 'flex' : 'none';
+  document.getElementById('tab-serr-btn').style.display = veTudo(u) ? '' : 'none';
   document.querySelectorAll('.admin-only').forEach(el => {
     el.style.display = isAdmin ? '' : 'none';
   });
@@ -4123,7 +4261,10 @@ function switchTab(tab) {
   document.getElementById('tab-carga').classList.toggle('active', tab === 'carga');
   document.getElementById('tab-pintura').classList.toggle('active', tab === 'pintura');
   document.getElementById('tab-dashboard').classList.toggle('active', tab === 'dashboard');
+  document.getElementById('tab-serr-btn').classList.toggle('active', tab === 'serr');
+  document.getElementById('tab-serr').classList.toggle('active', tab === 'serr');
   if (tab === 'dashboard') { renderDashboard(); carregarEntregasHoje(); }
+  if (tab === 'serr') serrAdminAbrir();
 }
 
 function getISOWeek(date) {
@@ -7208,6 +7349,802 @@ function escHtml(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+// =====================================================
+// SERRALHARIA (2026-12-21). Os serralheiros registam cada coluna que
+// retrabalham ou alteram: começam o trabalho, podem pausar (almoço, lanche) e
+// terminam com a quantidade feita; o tempo é o real, sem as pausas. Os
+// pendentes são as rejeições da linha de colunas (inTouch), copiadas pelo PC
+// às 8h30 e 16h; o resto procura-se por OF ou OV na lista mestre das colunas.
+// Os admins têm o separador Serralharia (painel, pendentes, correções e os
+// desenhos para os telemóveis). A Tabela10 do Excel das colunas recebe os
+// trabalhos terminados pelo botão "Importar serralheiro" (macro).
+// =====================================================
+const SERR_TRABALHOS = ['Soldar orelhas', 'Amassada', 'Solda aberta', 'Soldar terra', 'Soldar barra', 'Soldar peças',
+  'Alterar coluna', 'Outro', 'Sem portinhola', 'Folga portinhola', 'Portinhola ao contrário', 'Portinhola Trocada',
+  'Ovalizada', 'Sem símbolo', 'Falta furação', 'Falta drv', 'Reforço cesta', 'Material expedição', 'Sucata'];
+const SERR_ORIGENS = [['Linha', 'Linha'], ['Pintura', 'Pintura'], ['Stock', 'Parque (stock)'], ['Expedição', 'Expedição'], ['Belux', 'Belux']];
+const SERR_ZONAS = ['Ao longo da coluna', 'Até 500mm da base', 'Até 50cm da base (S)'];
+const SERR_MOMENTOS = ['Antes de galvanizar', 'Após galvanizar'];
+// O que a fórmula antiga da Tabela10 dava por coluna (min): só para comparar no painel
+const SERR_PADRAO_MIN = { 'Soldar peças': 15, 'Soldar orelhas': 15, 'Soldar terra': 15, 'Soldar barra': 15, 'Outro': 15,
+  'Solda aberta': 60, 'Amassada': 60 };
+const SERR_BUCKET = 'desenhos-serralharia';
+const serr = { pend: [], trab: [], resolv: [], desenhos: [], lido: null, tab: 'pend', relogio: null, ciclo: null,
+  cicloAdmin: null, aCarregar: null, form: null };
+
+function serrEu() { return state.currentUser ? state.currentUser.username : null; }
+function serrNome(u) { return (USERS[u] && USERS[u].name) || u || '—'; }
+function serrDia(d) {
+  const x = d ? new Date(d) : new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+function serrDdMm(d) { const x = new Date(d); return String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0'); }
+function serrHora(d) { return d ? new Date(d).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : ''; }
+// Segundos de trabalho: do início ao fim (ou agora), sem as pausas
+function serrSeg(t, agora) {
+  if (t.estado === 'concluido' && t.tempo_seg != null) return t.tempo_seg;
+  agora = agora || Date.now();
+  const fim = t.fim ? new Date(t.fim).getTime() : agora;
+  let pausa = t.pausa_seg || 0;
+  if (t.pausa_desde) pausa += Math.max(0, (fim - new Date(t.pausa_desde).getTime()) / 1000);
+  return Math.max(0, Math.round((fim - new Date(t.inicio).getTime()) / 1000 - pausa));
+}
+function serrRelogio(s) {
+  return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
+}
+function serrDuracao(s) {
+  const m = Math.round((s || 0) / 60), h = Math.floor(m / 60);
+  return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`;
+}
+function serrAcab(a) {
+  const s = String(a || '').toUpperCase();
+  if (!s) return '';
+  const cls = s.includes('PDM') ? 'pdm' : s === 'G' ? 'g' : s.startsWith('P') ? 'pp' : '';
+  return `<span class="serr-tag ${cls}">${escHtml(s)}</span>`;
+}
+function serrOrigemNome(o) { const x = SERR_ORIGENS.find(z => z[0] === o); return x ? x[1] : (o || ''); }
+function serrDocs(ov, of) {
+  return [ov ? 'OV ' + escHtml(ov) : '', of ? 'OF' + escHtml(String(of).replace(/^OF/i, '')) : ''].filter(Boolean).join(' · ');
+}
+
+// ---------- dados ----------
+async function serrCarregar() {
+  if (serr.aCarregar) return serr.aCarregar;
+  serr.aCarregar = (async () => {
+    try {
+      const pend = await sbFetch('/serr_pendentes?select=*&order=rejeitado_em.asc');
+      let desde = Date.now() - 62 * 86400000;
+      pend.forEach(p => { desde = Math.min(desde, new Date(p.rejeitado_em).getTime() - 86400000); });
+      const desdeIso = new Date(desde).toISOString();
+      const [trab, resolv, des] = await Promise.all([
+        sbFetch('/serr_trabalhos?select=*&or=(estado.in.(em_curso,pausa),criado_em.gte.' + desdeIso + ')&order=id.desc&limit=5000'),
+        sbFetch('/serr_resolvidos?select=*'),
+        sbFetch('/serr_desenhos?select=*&order=carregado_em.desc'),
+      ]);
+      serr.pend = pend; serr.trab = trab; serr.resolv = resolv; serr.desenhos = des;
+      serr.lido = new Date();
+    } catch (e) {
+      showToast('Serralharia: ' + e.message);
+    } finally {
+      serr.aCarregar = null;
+    }
+  })();
+  return serr.aCarregar;
+}
+
+// Rejeições da linha ainda por fazer: o que o inTouch dá, menos o feito na app
+// e o que o admin deu por resolvido. "livre" desconta os trabalhos já começados.
+function serrPendentes() {
+  const feito = {}, ativos = {}, res = {};
+  serr.trab.forEach(t => {
+    if (!t.idrejeicao) return;
+    if (t.estado === 'concluido') feito[t.idrejeicao] = (feito[t.idrejeicao] || 0) + (t.quantidade || 0);
+    else if (t.estado === 'em_curso' || t.estado === 'pausa') (ativos[t.idrejeicao] = ativos[t.idrejeicao] || []).push(t);
+  });
+  serr.resolv.forEach(r => { res[r.idrejeicao] = r.quantidade == null ? Infinity : Number(r.quantidade); });
+  return serr.pend.map(p => {
+    const resta = Number(p.qtd) - (feito[p.idrejeicao] || 0) - (res[p.idrejeicao] || 0);
+    const at = ativos[p.idrejeicao] || [];
+    const livre = resta - at.reduce((s, t) => s + (t.qtd_prevista || 0), 0);
+    return { ...p, resta, livre, ativos: at };
+  }).filter(p => p.resta > 0);
+}
+
+function serrNormModelo(m) { return String(m || '').toUpperCase().replace(/\s+/g, '').replace(/_V$/, ''); }
+function serrDesenhosDe(ov, modelo) {
+  const m = serrNormModelo(modelo);
+  return serr.desenhos.filter(d => (d.ov && ov && String(d.ov).trim() === String(ov).trim()) ||
+                                   (d.modelo && m && serrNormModelo(d.modelo) === m));
+}
+function serrUrlDesenho(d) {
+  return SUPABASE_URL + '/storage/v1/object/public/' + SERR_BUCKET + '/' + encodeURIComponent(d.caminho);
+}
+function serrBotaoDesenho(ov, modelo, grande) {
+  const l = serrDesenhosDe(ov, modelo);
+  if (!l.length) return '';
+  const acao = `serrVerDesenhos('${escHtml(String(ov || ''))}','${escHtml(String(modelo || ''))}')`;
+  return grande
+    ? `<button class="serr-btn serr-b-linha" style="margin-top:12px" onclick="${acao}">📐 Ver desenho${l.length > 1 ? 's (' + l.length + ')' : ''}</button>`
+    : `<button class="serr-des" onclick="${acao}">📐 Desenho</button>`;
+}
+function serrVerDesenhos(ov, modelo) {
+  registarUso('serr_desenho');
+  const l = serrDesenhosDe(ov, modelo);
+  if (l.length === 1) { window.open(serrUrlDesenho(l[0]), '_blank'); return; }
+  document.getElementById('serr-desenhos-corpo').innerHTML = `
+    <div class="modal-top"><div class="modal-title">📐 Desenhos</div><button class="btn-close" onclick="closeModal('modal-serr-desenhos')">✕</button></div>
+    ${l.map(d => `<div class="serr-pdf"><div class="ic">PDF</div><div style="flex:1">
+      <a href="${serrUrlDesenho(d)}" target="_blank" rel="noopener">${escHtml(d.titulo || d.modelo || d.ov || 'Desenho')}</a>
+      <div class="serr-sub">${d.ov ? 'OV ' + escHtml(d.ov) : ''} ${d.modelo ? escHtml(d.modelo) : ''}</div></div></div>`).join('')}`;
+  openModal('modal-serr-desenhos');
+}
+
+// ---------- ecrã do serralheiro ----------
+function serrEntrar() {
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-serr').classList.add('active');
+  document.getElementById('serr-quem').textContent = state.currentUser.name;
+  serr.tab = 'pend';
+  serr.lido = null;
+  serrRender();
+  serrCarregar().then(serrRender);
+  clearInterval(serr.ciclo);
+  serr.ciclo = setInterval(() => {
+    if (document.hidden || document.querySelector('.modal-overlay.active')) return;
+    serrCarregar().then(serrRender);
+  }, 30000);
+  clearInterval(serr.relogio);
+  serr.relogio = setInterval(serrTique, 1000);
+  registarUso('serralharia');
+}
+function serrSair() {
+  clearInterval(serr.ciclo); clearInterval(serr.relogio); clearInterval(serr.cicloAdmin);
+  serr.ciclo = serr.relogio = serr.cicloAdmin = null;
+  ['modal-serr-iniciar', 'modal-serr-outro', 'modal-serr-terminar', 'modal-serr-desenhos', 'modal-serr-editar'].forEach(closeModal);
+  document.getElementById('screen-serr').classList.remove('active');
+  serr.trab = []; serr.pend = []; serr.lido = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && serrEu() && document.getElementById('screen-serr').classList.contains('active')) serrCarregar().then(serrRender);
+});
+function serrTique() {
+  const agora = Date.now();
+  document.querySelectorAll('[data-serr-relogio]').forEach(el => {
+    const t = serr.trab.find(x => x.id === Number(el.dataset.serrRelogio));
+    if (!t) return;
+    const s = el.dataset.serrModo === 'pausa' ? Math.round((agora - new Date(t.pausa_desde).getTime()) / 1000) : serrSeg(t, agora);
+    el.textContent = el.dataset.serrModo === 'curto' || el.dataset.serrModo === 'pausa' ? serrDuracao(s) : serrRelogio(s);
+  });
+}
+
+function serrRender() {
+  const el = document.getElementById('serr-corpo');
+  if (!el || !serrEu()) return;
+  const eu = serrEu();
+  const meus = serr.trab.filter(t => t.operador === eu && (t.estado === 'em_curso' || t.estado === 'pausa'));
+  const curso = meus.find(t => t.estado === 'em_curso');
+  const pausados = meus.filter(t => t.estado === 'pausa');
+  const pend = serrPendentes();
+  const hoje = serrDia();
+  const feitos = serr.trab.filter(t => t.operador === eu && t.estado === 'concluido' && t.fim && serrDia(t.fim) === hoje);
+  let h = '';
+  if (curso) h += serrCartaoCurso(curso);
+  pausados.forEach(t => { h += serrCartaoPausa(t); });
+  h += `<button class="serr-btn serr-b-pri" onclick="serrAbrirOutro()">＋ Outro trabalho (procurar OF ou OV)</button>`;
+  const nPend = pend.filter(p => p.livre > 0).length;
+  h += `<div class="serr-tabs">
+    <button class="${serr.tab === 'pend' ? 'on' : ''}" onclick="serr.tab='pend';serrRender()">Pendentes da linha${nPend ? `<span class="serr-n">${nPend}</span>` : ''}</button>
+    <button class="${serr.tab === 'feitos' ? 'on' : ''}" onclick="serr.tab='feitos';serrRender()">Feitos hoje · ${feitos.reduce((s, t) => s + (t.quantidade || 0), 0)}</button></div>`;
+  if (!serr.lido) h += '<div class="serr-vazio">A carregar…</div>';
+  else if (serr.tab === 'pend') h += serrListaPendentes(pend);
+  else h += serrListaFeitos(feitos);
+  const imp = serr.pend.reduce((m, p) => (p.importado_em > m ? p.importado_em : m), '');
+  if (imp) h += `<div class="serr-rodape">Rejeições da linha copiadas do inTouch às ${serrHora(imp)} de ${serrDdMm(imp)} (8h30 e 16h)</div>`;
+  el.innerHTML = h;
+  serrTique();
+}
+
+function serrCartaoCurso(t) {
+  return `<div class="serr-curso">
+    <div class="serr-estado">● EM CURSO desde as ${serrHora(t.inicio)}</div>
+    <div style="margin-top:6px"><span class="serr-mod" style="font-size:20px">${modeloHtml(t.modelo)}</span></div>
+    <div class="serr-sub">${serrDocs(t.ov, t.of)}${t.ov || t.of ? ' · ' : ''}${escHtml(serrOrigemNome(t.origem))}</div>
+    <div style="font-size:18px;font-weight:700;margin-top:8px">${escHtml(t.trabalho)} · ${t.qtd_prevista} un.</div>
+    ${t.observacoes ? `<div class="serr-sub" style="margin-top:2px">${escHtml(t.observacoes)}</div>` : ''}
+    ${t.obs_linha ? `<div class="serr-obs">💬 Linha: ${escHtml(t.obs_linha)}</div>` : ''}
+    <div class="serr-relogio" data-serr-relogio="${t.id}">--:--:--</div>
+    <div class="serr-mini">tempo de trabalho${t.pausa_seg ? ` (pausas descontadas: ${serrDuracao(t.pausa_seg)})` : ''}</div>
+    ${serrBotaoDesenho(t.ov, t.modelo, true)}
+    <div class="serr-acoes">
+      <button class="serr-btn serr-b-warn" onclick="serrPausar(${t.id})">⏸ Pausa</button>
+      <button class="serr-btn serr-b-ok" onclick="serrAbrirTerminar(${t.id})">✔ Terminar</button>
+    </div>
+    <button class="serr-link" onclick="serrCancelar(${t.id})">Comecei por engano — anular</button>
+  </div>`;
+}
+function serrCartaoPausa(t) {
+  return `<div class="serr-curso pausa">
+    <div class="serr-estado">⏸ EM PAUSA desde as ${serrHora(t.pausa_desde)} (<span data-serr-relogio="${t.id}" data-serr-modo="pausa"></span>)</div>
+    <div style="font-weight:700;margin-top:4px"><span class="serr-mod">${modeloHtml(t.modelo)}</span> · ${escHtml(t.trabalho)} · ${t.qtd_prevista} un.</div>
+    <div class="serr-sub">${serrDocs(t.ov, t.of)} · trabalho até agora: <span data-serr-relogio="${t.id}" data-serr-modo="curto"></span></div>
+    <div class="serr-acoes">
+      <button class="serr-btn serr-b-ok" onclick="serrRetomar(${t.id})">▶ Retomar</button>
+      <button class="serr-btn serr-b-cinza" onclick="serrAbrirTerminar(${t.id})">✔ Terminar</button>
+    </div>
+  </div>`;
+}
+
+function serrListaPendentes(pend) {
+  if (!pend.length) return '<div class="serr-vazio">Não há rejeições da linha por fazer. 👍</div>';
+  const grupos = new Map();
+  pend.forEach(p => {
+    const k = [p.ov, p.of, p.modelo].join('|');
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(p);
+  });
+  const agora = Date.now();
+  let h = '';
+  grupos.forEach(l => {
+    const p0 = l[0];
+    h += `<div class="serr-card">
+      <div class="serr-ch"><div><span class="serr-mod">${modeloHtml(p0.modelo)}</span>${serrAcab(p0.acabamento)}</div><div class="serr-sub">${serrDocs(p0.ov, p0.of)}</div></div>
+      <div class="serr-sub">${escHtml(p0.designacao || '')}${serrBotaoDesenho(p0.ov, p0.modelo)}</div>`;
+    l.forEach(p => {
+      const dias = Math.floor((agora - new Date(p.rejeitado_em).getTime()) / 86400000);
+      const quando = `${p.extra ? 'extra · ' : ''}linha · ${serrDdMm(p.rejeitado_em)} ${serrHora(p.rejeitado_em)}${dias >= 3 ? ` · há ${dias} dias` : ''}`;
+      const quem = p.ativos.map(t => serrNome(t.operador)).join(', ');
+      const botao = p.livre > 0
+        ? `<button class="serr-ini" onclick="serrAbrirIniciar('${p.idrejeicao}')">▶ Iniciar</button>`
+        : `<div class="serr-ocupado">em curso<br>${escHtml(quem)}</div>`;
+      h += `<div class="serr-ln"><div class="serr-q">${p.livre > 0 ? p.livre : p.resta}</div>
+        <div class="serr-m">${escHtml(p.motivo || 'Outro')}<i class="${dias >= 3 ? 'velho' : ''}">${quando}${p.livre > 0 && quem ? ' · em curso: ' + escHtml(quem) : ''}</i></div>${botao}</div>`;
+      if (p.obs) h += `<div class="serr-obs">💬 Linha: ${escHtml(p.obs)}</div>`;
+    });
+    h += '</div>';
+  });
+  return h;
+}
+
+function serrListaFeitos(feitos) {
+  if (!feitos.length) return '<div class="serr-vazio">Ainda não terminou nenhum trabalho hoje.</div>';
+  return feitos.map(t => `<div class="serr-card">
+    <div class="serr-ch"><span class="serr-mod">${modeloHtml(t.modelo)}</span><span class="serr-sub">${serrHora(t.fim)}</span></div>
+    <div class="serr-ln" style="border:0;margin:0;padding-top:4px"><div class="serr-q">${t.quantidade}</div>
+      <div class="serr-m">${escHtml(t.trabalho)}<i>${escHtml(serrOrigemNome(t.origem))}${t.ov || t.of ? ' · ' + serrDocs(t.ov, t.of) : ''}</i></div>
+      <div class="serr-sub" style="font-weight:700">${serrDuracao(t.tempo_seg)}</div></div></div>`).join('');
+}
+
+// ---------- gravar ----------
+async function serrPatch(id, campos) {
+  const r = await sbFetch('/serr_trabalhos?id=eq.' + id, { method: 'PATCH', prefer: 'return=representation',
+    body: { ...campos, atualizado_em: new Date().toISOString() } });
+  const novo = r && r[0];
+  if (novo) { const i = serr.trab.findIndex(t => t.id === id); if (i >= 0) serr.trab[i] = novo; }
+  return novo;
+}
+async function serrPausarOutros(eu, agora) {
+  for (const t of serr.trab.filter(x => x.operador === eu && x.estado === 'em_curso')) {
+    await serrPatch(t.id, { estado: 'pausa', pausa_desde: agora, pausas: (t.pausas || 0) + 1 });
+  }
+}
+// Começa um trabalho; o que estava a contar tempo passa a pausa
+async function serrComecar(dados) {
+  const eu = serrEu();
+  const agora = new Date().toISOString();
+  const corpo = { operador: eu, estado: 'em_curso', inicio: agora, ...dados };
+  try {
+    await serrPausarOutros(eu, agora);
+    const r = await sbFetch('/serr_trabalhos', { method: 'POST', prefer: 'return=representation', body: corpo });
+    serr.trab.unshift(r[0]);
+  } catch (e) {
+    // Outro aparelho começou um trabalho entretanto: lê de novo, pausa-o e tenta outra vez
+    if (!/23505|duplicate/i.test(e.message)) throw e;
+    await serrCarregar();
+    await serrPausarOutros(eu, agora);
+    const r = await sbFetch('/serr_trabalhos', { method: 'POST', prefer: 'return=representation', body: corpo });
+    serr.trab.unshift(r[0]);
+  }
+  registarUso('serr_iniciar');
+}
+async function serrPausar(id) {
+  const t = serr.trab.find(x => x.id === id);
+  if (!t) return;
+  try {
+    await serrPatch(id, { estado: 'pausa', pausa_desde: new Date().toISOString(), pausas: (t.pausas || 0) + 1 });
+    showToast('⏸ Em pausa. Toque em Retomar quando voltar.');
+  } catch (e) { showToast('Não gravou: ' + e.message); }
+  serrRender();
+}
+async function serrRetomar(id) {
+  const t = serr.trab.find(x => x.id === id);
+  if (!t) return;
+  const agora = new Date();
+  try {
+    await serrPausarOutros(t.operador, agora.toISOString());
+    const pausa = t.pausa_desde ? Math.round((agora - new Date(t.pausa_desde)) / 1000) : 0;
+    await serrPatch(id, { estado: 'em_curso', pausa_desde: null, pausa_seg: (t.pausa_seg || 0) + pausa });
+  } catch (e) { showToast('Não gravou: ' + e.message); }
+  serrRender();
+}
+async function serrCancelar(id) {
+  if (!confirm('Anular este trabalho? O tempo contado não fica registado.')) return;
+  try { await serrPatch(id, { estado: 'cancelado', fim: new Date().toISOString() }); }
+  catch (e) { showToast('Não gravou: ' + e.message); }
+  serrRender();
+}
+
+// ---------- quantidade (+ / −) ----------
+function serrStepHtml(id, valor, max) {
+  return `<div class="serr-step">
+    <button type="button" onclick="serrPasso('${id}',-1,${max || 0})">−</button>
+    <input id="${id}" type="number" inputmode="numeric" min="1" ${max ? `max="${max}"` : ''} value="${valor}">
+    <button type="button" onclick="serrPasso('${id}',1,${max || 0})">＋</button></div>`;
+}
+function serrPasso(id, d, max) {
+  const el = document.getElementById(id);
+  let v = (parseInt(el.value, 10) || 0) + d;
+  if (v < 1) v = 1;
+  if (max && v > max) v = max;
+  el.value = v;
+  el.dispatchEvent(new Event('input'));
+}
+function serrChipsHtml(lista, escolhido, acao) {
+  return `<div class="serr-chips">${lista.map(x => {
+    const [v, txt] = Array.isArray(x) ? x : [x, x];
+    return `<button type="button" class="${v === escolhido ? 'on' : ''}" onclick="${acao}('${escHtml(v)}')">${escHtml(txt)}</button>`;
+  }).join('')}</div>`;
+}
+
+// ---------- iniciar uma rejeição da linha ----------
+function serrAbrirIniciar(idrej) {
+  const p = serrPendentes().find(x => x.idrejeicao === idrej);
+  if (!p) { showToast('Esta rejeição já não está pendente.'); serrRender(); return; }
+  serr.form = { tipo: 'linha', p, trabalho: SERR_TRABALHOS.includes(p.motivo) ? p.motivo : 'Outro' };
+  serrRenderIniciar();
+  openModal('modal-serr-iniciar');
+}
+function serrRenderIniciar() {
+  const f = serr.form, p = f.p;
+  document.getElementById('serr-iniciar-corpo').innerHTML = `
+    <div class="modal-top"><div class="modal-title">Iniciar trabalho</div><button class="btn-close" onclick="closeModal('modal-serr-iniciar')">✕</button></div>
+    <div><span class="serr-mod" style="font-size:18px">${modeloHtml(p.modelo)}</span>${serrAcab(p.acabamento)}</div>
+    <div class="serr-sub">${serrDocs(p.ov, p.of)} · rejeitada na linha a ${serrDdMm(p.rejeitado_em)}</div>
+    ${p.obs ? `<div class="serr-obs">💬 Linha: ${escHtml(p.obs)}</div>` : ''}
+    <div class="serr-lbl">Trabalho</div>
+    ${serrChipsHtml(SERR_TRABALHOS, f.trabalho, 'serrIniciarTrabalho')}
+    <div class="serr-lbl">Quantas vai fazer agora?</div>
+    ${serrStepHtml('serr-ini-qtd', p.livre, p.livre)}
+    <div class="serr-mini">por fazer: ${p.livre}</div>
+    <input class="serr-input" id="serr-ini-obs" placeholder="Nota (opcional)" style="margin-top:10px">
+    <button class="serr-btn serr-b-ok" style="margin-top:12px" id="serr-ini-ok" onclick="serrConfirmarIniciar()">▶ Iniciar</button>`;
+}
+function serrIniciarTrabalho(v) { serr.form.trabalho = v; serrRenderIniciar(); }
+async function serrConfirmarIniciar() {
+  const f = serr.form, p = f.p;
+  const qtd = Math.min(parseInt(document.getElementById('serr-ini-qtd').value, 10) || 0, p.livre);
+  if (qtd < 1) { showToast('Indique a quantidade.'); return; }
+  const btn = document.getElementById('serr-ini-ok');
+  btn.disabled = true;
+  try {
+    await serrComecar({
+      origem: f.trabalho === 'Alterar coluna' ? 'Stock' : 'Linha',
+      idrejeicao: p.idrejeicao, ov: p.ov || null, of: p.of || null, modelo: p.modelo || p.material,
+      designacao: p.designacao || null, trabalho: f.trabalho, qtd_prevista: qtd,
+      zona_amassadela: p.zona_amassadela || null, momento_amassadela: p.momento_amassadela || null,
+      observacoes: document.getElementById('serr-ini-obs').value.trim() || null,
+      obs_linha: p.obs || null, data_entrada: serrDia(p.rejeitado_em),
+    });
+    closeModal('modal-serr-iniciar');
+    serr.form = null;
+  } catch (e) { showToast('Não gravou: ' + e.message); btn.disabled = false; }
+  serrRender();
+}
+
+// ---------- outro trabalho (pintura, parque, expedição, ...) ----------
+function serrAbrirOutro() {
+  serr.form = { tipo: 'outro', origem: null, termo: '', res: null, sel: null, manual: '', trabalho: null, qtd: 1, procurando: false };
+  serrRenderOutro();
+  openModal('modal-serr-outro');
+  registarUso('serr_outro');
+}
+function serrRenderOutro() {
+  const f = serr.form;
+  let res = '';
+  if (f.procurando) res = '<div class="serr-vazio">A procurar…</div>';
+  else if (f.res && f.res.length) {
+    const ovs = [...new Set(f.res.map(r => r.ov))];
+    res = `<div class="serr-sub" style="margin:6px 2px">${ovs.length === 1 ? 'OV ' + escHtml(ovs[0]) : ovs.length + ' OVs'} · ${f.res.length} linha${f.res.length > 1 ? 's' : ''} · toque na coluna</div>` +
+      f.res.map((r, i) => `<div class="serr-item ${f.sel === i ? 'on' : ''}" onclick="serrEscolher(${i})">
+        <div class="serr-ch"><span class="serr-mod">${modeloHtml(r.modelo)}</span>${r.utilizacao ? `<span class="serr-tag mod">${escHtml(r.utilizacao)}</span>` : ''}</div>
+        <div class="serr-sub">${escHtml((r.designacao || '').slice(0, 70))}</div>
+        <div class="serr-sub">${serrDocs(r.ov, r.of)}${r.quantidade != null ? ' · ' + Number(r.quantidade) + ' un.' : ''}${r.cliente ? ' · ' + escHtml(r.cliente.slice(0, 28)) : ''}</div></div>`).join('');
+  } else if (f.res) {
+    res = `<div class="serr-nota aviso">Não encontrei "${escHtml(f.termo)}" na lista das colunas (últimos 12 meses). Escreva o modelo:</div>
+      <input class="serr-input" id="serr-out-manual" placeholder="Modelo, ex.: CLC6F04D_V" value="${escHtml(f.manual)}" oninput="serr.form.manual=this.value" style="margin-top:6px">`;
+  }
+  const aviso = f.trabalho === 'Alterar coluna' ? '<div class="serr-nota">"Alterar coluna" conta sempre como Parque (stock).</div>' : '';
+  document.getElementById('serr-outro-corpo').innerHTML = `
+    <div class="modal-top"><div class="modal-title">Outro trabalho</div><button class="btn-close" onclick="closeModal('modal-serr-outro');serr.form=null">✕</button></div>
+    <div class="serr-lbl" style="margin-top:0">De onde vem a coluna?</div>
+    ${serrChipsHtml(SERR_ORIGENS, f.origem, 'serrOutroOrigem')}
+    <div class="serr-lbl">OF ou OV</div>
+    <div class="serr-procura"><input id="serr-out-termo" inputmode="numeric" placeholder="ex.: 267916 ou 2610286" value="${escHtml(f.termo)}"
+      onkeydown="if(event.key==='Enter')serrProcurar()"><button onclick="serrProcurar()">🔍</button></div>
+    ${res}
+    <div class="serr-lbl">Trabalho</div>
+    ${serrChipsHtml(SERR_TRABALHOS, f.trabalho, 'serrOutroTrabalho')}
+    ${aviso}
+    <div class="serr-lbl">Quantidade</div>
+    ${serrStepHtml('serr-out-qtd', f.qtd, 0)}
+    <input class="serr-input" id="serr-out-obs" placeholder="O que vai fazer (ex.: furação, dobradiça lateral)" style="margin-top:8px">
+    <button class="serr-btn serr-b-ok" style="margin-top:12px" id="serr-out-ok" onclick="serrConfirmarOutro()">▶ Iniciar</button>`;
+  document.getElementById('serr-out-qtd').addEventListener('input', e => { serr.form.qtd = parseInt(e.target.value, 10) || 1; });
+}
+function serrGuardarCampos() {
+  const f = serr.form;
+  const q = document.getElementById('serr-out-qtd'); if (q) f.qtd = parseInt(q.value, 10) || 1;
+  const t = document.getElementById('serr-out-termo'); if (t) f.termo = t.value.trim();
+  const o = document.getElementById('serr-out-obs'); if (o) f.obs = o.value;
+}
+function serrRepor() { serrRenderOutro(); const o = document.getElementById('serr-out-obs'); if (o && serr.form.obs) o.value = serr.form.obs; }
+function serrOutroOrigem(v) { serrGuardarCampos(); serr.form.origem = v; serrRepor(); }
+function serrOutroTrabalho(v) {
+  serrGuardarCampos();
+  const f = serr.form;
+  f.trabalho = v;
+  if (v === 'Alterar coluna') f.origem = 'Stock';           // regra da Tabela10
+  if (v === 'Material expedição') f.origem = 'Expedição';
+  serrRepor();
+}
+function serrEscolher(i) {
+  serrGuardarCampos();
+  const f = serr.form;
+  f.sel = i;
+  const r = f.res[i];
+  if (r && r.utilizacao === 'Stock Modificado' && !f.origem) f.origem = 'Stock';
+  serrRepor();
+}
+async function serrProcurar() {
+  serrGuardarCampos();
+  const f = serr.form;
+  const termo = f.termo.toUpperCase().replace(/^OF\s*/, '').replace(/\s+/g, '');
+  if (termo.length < 4) { showToast('Escreva a OF ou a OV.'); return; }
+  f.termo = termo; f.procurando = true; f.sel = null; serrRepor();
+  try {
+    const v = encodeURIComponent(termo);
+    const r = await sbFetch(`/serr_catalogo?select=*&or=(ov.eq.${v},of.eq.${v})&order=ov.asc,of.asc,modelo.asc&limit=80`);
+    f.res = r || [];
+    if (f.res.length === 1) f.sel = 0;
+  } catch (e) { showToast('Não consegui procurar: ' + e.message); f.res = null; }
+  f.procurando = false;
+  serrRepor();
+}
+async function serrConfirmarOutro() {
+  serrGuardarCampos();
+  const f = serr.form;
+  const qtd = f.qtd;
+  if (!f.origem) { showToast('Escolha de onde vem a coluna.'); return; }
+  let ov = null, of = null, modelo = '', designacao = null;
+  if (f.res && f.res.length) {
+    if (f.sel == null) { showToast('Toque na coluna da lista.'); return; }
+    const r = f.res[f.sel];
+    ov = r.ov; of = r.of; modelo = r.modelo; designacao = r.designacao;
+  } else {
+    modelo = (f.manual || '').trim().toUpperCase();
+    if (/^\d{6}$/.test(f.termo)) of = f.termo; else if (f.termo) ov = f.termo;
+  }
+  if (!modelo) { showToast(f.res ? 'Escreva o modelo.' : 'Procure a OF ou a OV primeiro.'); return; }
+  if (!f.trabalho) { showToast('Escolha o trabalho.'); return; }
+  if (!(qtd >= 1)) { showToast('Indique a quantidade.'); return; }
+  const btn = document.getElementById('serr-out-ok');
+  btn.disabled = true;
+  try {
+    await serrComecar({ origem: f.origem, ov, of, modelo, designacao, trabalho: f.trabalho, qtd_prevista: qtd,
+      observacoes: (f.obs || '').trim() || null });
+    closeModal('modal-serr-outro');
+    serr.form = null;
+  } catch (e) { showToast('Não gravou: ' + e.message); btn.disabled = false; }
+  serrRender();
+}
+
+// ---------- terminar ----------
+function serrAbrirTerminar(id) {
+  const t = serr.trab.find(x => x.id === id);
+  if (!t) return;
+  serr.form = { tipo: 'terminar', id, zona: t.zona_amassadela || null, momento: t.momento_amassadela || null };
+  serrRenderTerminar();
+  openModal('modal-serr-terminar');
+}
+function serrRenderTerminar() {
+  const f = serr.form, t = serr.trab.find(x => x.id === f.id);
+  const linha = !!t.idrejeicao;
+  const qAtual = document.getElementById('serr-fim-qtd') ? document.getElementById('serr-fim-qtd').value : t.qtd_prevista;
+  const obsAtual = document.getElementById('serr-fim-obs') ? document.getElementById('serr-fim-obs').value : (t.observacoes || '');
+  const amass = t.trabalho === 'Amassada' ? `
+    <div class="serr-lbl">Zona da amassadela</div>${serrChipsHtml(SERR_ZONAS, f.zona, 'serrFimZona')}
+    <div class="serr-lbl">Momento</div>${serrChipsHtml(SERR_MOMENTOS, f.momento, 'serrFimMomento')}` : '';
+  document.getElementById('serr-terminar-corpo').innerHTML = `
+    <div class="modal-top"><div class="modal-title">Terminar · ${escHtml(t.trabalho)}</div><button class="btn-close" onclick="closeModal('modal-serr-terminar')">✕</button></div>
+    <div class="serr-sub"><span class="serr-mod">${modeloHtml(t.modelo)}</span> · ${serrDocs(t.ov, t.of)}</div>
+    <div class="serr-lbl">Quantas ficaram feitas?</div>
+    ${serrStepHtml('serr-fim-qtd', qAtual, linha ? t.qtd_prevista : 0)}
+    <div class="serr-mini" id="serr-fim-resto"></div>
+    <div class="serr-nota">⏱ Tempo: <b data-serr-relogio="${t.id}" data-serr-modo="curto"></b> (das ${serrHora(t.inicio)} até agora${t.pausa_seg || t.pausa_desde ? ', sem as pausas' : ''})</div>
+    ${amass}
+    <div class="serr-lbl">Observações (opcional)</div>
+    <input class="serr-input" id="serr-fim-obs" value="${escHtml(obsAtual)}" placeholder="ex.: soldar também a terra">
+    <button class="serr-btn serr-b-ok" style="margin-top:12px;padding:16px" id="serr-fim-ok" onclick="serrConfirmarTerminar()">✔ Gravar</button>`;
+  const q = document.getElementById('serr-fim-qtd');
+  const resto = () => {
+    const n = parseInt(q.value, 10) || 0;
+    document.getElementById('serr-fim-resto').innerHTML = linha && n < t.qtd_prevista
+      ? `de ${t.qtd_prevista} · <b style="color:var(--warning)">${t.qtd_prevista - n} continuam pendentes</b>` : `de ${t.qtd_prevista}`;
+  };
+  q.addEventListener('input', resto);
+  resto();
+  serrTique();
+}
+function serrFimZona(v) { serr.form.zona = v; serrRenderTerminar(); }
+function serrFimMomento(v) { serr.form.momento = v; serrRenderTerminar(); }
+async function serrConfirmarTerminar() {
+  const f = serr.form, t = serr.trab.find(x => x.id === f.id);
+  let qtd = parseInt(document.getElementById('serr-fim-qtd').value, 10) || 0;
+  if (t.idrejeicao) qtd = Math.min(qtd, t.qtd_prevista);
+  if (qtd < 1) { showToast('Indique quantas ficaram feitas (ou anule o trabalho).'); return; }
+  const btn = document.getElementById('serr-fim-ok');
+  btn.disabled = true;
+  const fim = new Date();
+  const pausa = (t.pausa_seg || 0) + (t.pausa_desde ? Math.max(0, Math.round((fim - new Date(t.pausa_desde)) / 1000)) : 0);
+  const tempo = Math.max(0, Math.round((fim - new Date(t.inicio)) / 1000) - pausa);
+  try {
+    await serrPatch(t.id, {
+      estado: 'concluido', fim: fim.toISOString(), quantidade: qtd, tempo_seg: tempo, pausa_seg: pausa, pausa_desde: null,
+      data_entrada: t.data_entrada || serrDia(fim),
+      zona_amassadela: t.trabalho === 'Amassada' ? f.zona : t.zona_amassadela,
+      momento_amassadela: t.trabalho === 'Amassada' ? f.momento : t.momento_amassadela,
+      observacoes: document.getElementById('serr-fim-obs').value.trim() || null,
+    });
+    closeModal('modal-serr-terminar');
+    serr.form = null;
+    showToast(`✔ Gravado: ${qtd} × ${t.trabalho} em ${serrDuracao(tempo)}`);
+    registarUso('serr_terminar');
+  } catch (e) { showToast('Não gravou: ' + e.message); btn.disabled = false; }
+  serrRender();
+}
+
+// ---------- painel dos admins ----------
+function serrAdminAbrir() {
+  const el = document.getElementById('serr-admin');
+  if (!serr.lido) el.innerHTML = '<div class="serr-vazio">A carregar…</div>';
+  serrCarregar().then(serrAdminRender);
+  clearInterval(serr.cicloAdmin);
+  serr.cicloAdmin = setInterval(() => {
+    if (state.activeTab !== 'serr') { clearInterval(serr.cicloAdmin); serr.cicloAdmin = null; return; }
+    if (document.hidden || document.querySelector('.modal-overlay.active')) return;
+    serrCarregar().then(serrAdminRender);
+  }, 30000);
+  clearInterval(serr.relogio);
+  serr.relogio = setInterval(serrTique, 1000);
+}
+function serrSegunda(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
+
+function serrAdminRender() {
+  const el = document.getElementById('serr-admin');
+  if (!el || state.activeTab !== 'serr') return;
+  const pode = !soConsulta();
+  const agora = Date.now();
+  const pend = serrPendentes();
+  const conc = serr.trab.filter(t => t.estado === 'concluido' && t.fim);
+  const seg = serrSegunda(new Date()).getTime();
+  const semana = conc.filter(t => new Date(t.fim).getTime() >= seg);
+  const porOp = (lista, f) => { const o = {}; lista.forEach(t => { o[t.operador] = (o[t.operador] || 0) + f(t); }); return o; };
+  const txtOp = (o, fmt) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([u, v]) => `${escHtml(serrNome(u))} ${fmt(v)}`).join(' · ') || '—';
+  const qSem = porOp(semana, t => t.quantidade || 0), hSem = porOp(semana, t => t.tempo_seg || 0);
+  const totQ = Object.values(qSem).reduce((a, b) => a + b, 0), totH = Object.values(hSem).reduce((a, b) => a + b, 0);
+  const colPend = pend.reduce((s, p) => s + p.resta, 0);
+  const velho = pend.length ? Math.floor((agora - new Date(pend[0].rejeitado_em).getTime()) / 86400000) : 0;
+  const ativos = serr.trab.filter(t => t.estado === 'em_curso' || t.estado === 'pausa');
+  const horas = s => (s / 3600).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + ' h';
+  const imp = serr.pend.reduce((m, p) => (p.importado_em > m ? p.importado_em : m), '');
+
+  let h = `<div class="serr-kpis">
+    <div class="serr-kpi"><div class="t">Pendentes da linha</div><div class="v">${colPend} <span style="font-size:15px;color:var(--text-muted)">colunas</span></div>
+      <div class="s">${pend.length} rejeições${pend.length ? ` · a mais antiga há <b style="color:${velho >= 3 ? 'var(--danger)' : 'inherit'}">${velho} dias</b>` : ''}</div></div>
+    <div class="serr-kpi"><div class="t">Feitas esta semana</div><div class="v">${totQ}</div><div class="s">${txtOp(qSem, v => v)}</div></div>
+    <div class="serr-kpi"><div class="t">Horas de trabalho (semana)</div><div class="v">${horas(totH)}</div><div class="s">${txtOp(hSem, horas)}</div></div>
+    <div class="serr-kpi"><div class="t">Agora</div>${ativos.length ? ativos.map(t => `<div class="s" style="margin-top:6px">
+      ${t.estado === 'em_curso' ? '🟢' : '⏸'} <b>${escHtml(serrNome(t.operador))}</b> · ${escHtml(t.trabalho)} · ${escHtml(t.modelo)} · ${t.qtd_prevista} un ·
+      ${t.estado === 'em_curso' ? '<span data-serr-relogio="' + t.id + '" data-serr-modo="curto"></span>' : 'pausa há <span data-serr-relogio="' + t.id + '" data-serr-modo="pausa"></span>'}</div>`).join('')
+      : '<div class="s" style="margin-top:8px">Ninguém a trabalhar na app.</div>'}</div>
+  </div><div class="serr-grelha">`;
+
+  // Colunas feitas por dia (últimos 12 dias com trabalho ou úteis) e origem
+  const dias = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+    const k = serrDia(d);
+    const doDia = conc.filter(t => serrDia(t.fim) === k);
+    if (d.getDay() === 0 && !doDia.length) continue;
+    if (d.getDay() === 6 && !doDia.length) continue;
+    const g = { Linha: 0, Stock: 0, Outra: 0 };
+    doDia.forEach(t => { const o = t.origem === 'Linha' || t.origem === 'Stock' ? t.origem : 'Outra'; g[o] += t.quantidade || 0; });
+    dias.push({ k, d, g, tot: g.Linha + g.Stock + g.Outra });
+  }
+  const max = Math.max(1, ...dias.map(x => x.tot));
+  const nomesDia = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  h += `<div class="serr-bloco"><h3>Colunas feitas por dia e origem</h3>
+    <div class="serr-barras">${dias.map(x => `<div class="serr-dia">
+      ${x.tot ? `<b style="bottom:${Math.round(x.tot / max * 140) + 2}px">${x.tot}</b>` : ''}
+      <div style="height:${Math.round(x.g.Outra / max * 140)}px;background:#a855f7"></div>
+      <div style="height:${Math.round(x.g.Stock / max * 140)}px;background:#f97316"></div>
+      <div style="height:${Math.round(x.g.Linha / max * 140)}px;background:var(--primary)"></div></div>`).join('')}</div>
+    <div class="serr-dl">${dias.map(x => `<span>${nomesDia[x.d.getDay()]} ${x.d.getDate()}</span>`).join('')}</div>
+    <div class="serr-leg"><span><i style="background:var(--primary)"></i>Linha</span><span><i style="background:#f97316"></i>Parque (stock)</span><span><i style="background:#a855f7"></i>Pintura / expedição / Belux</span></div></div>`;
+
+  // Tempo real por trabalho, últimas 4 semanas
+  const desde4 = agora - 28 * 86400000;
+  const porT = {};
+  conc.filter(t => new Date(t.fim).getTime() >= desde4).forEach(t => {
+    const x = porT[t.trabalho] = porT[t.trabalho] || { q: 0, s: 0 };
+    x.q += t.quantidade || 0; x.s += t.tempo_seg || 0;
+  });
+  const linhasT = Object.entries(porT).sort((a, b) => b[1].s - a[1].s);
+  h += `<div class="serr-bloco"><h3>Tempo real por coluna, por trabalho <span class="serr-sub">(últimas 4 semanas)</span></h3>
+    ${linhasT.length ? `<table class="serr-tab"><tr><th>Trabalho</th><th class="r">Colunas</th><th class="r">Tempo total</th><th class="r">Por coluna</th><th class="r">Padrão no Excel</th></tr>
+    ${linhasT.map(([tr, x]) => {
+      const por = x.q ? x.s / x.q : 0, pad = SERR_PADRAO_MIN[tr];
+      const cor = pad && por / 60 > pad * 1.2 ? 'color:var(--danger)' : '';
+      return `<tr><td>${escHtml(tr)}</td><td class="r">${x.q}</td><td class="r">${serrDuracao(x.s)}</td><td class="r"><b style="${cor}">${serrDuracao(por)}</b></td><td class="r">${pad ? (pad === 60 ? '1 h' : pad + ' min') : '—'}</td></tr>`;
+    }).join('')}</table>` : '<div class="serr-sub">Ainda sem trabalhos terminados na app.</div>'}</div>`;
+
+  // Pendentes da linha
+  h += `<div class="serr-bloco" style="grid-column:1/-1"><h3>Pendentes da linha (${pend.length})
+      <span class="serr-sub">${imp ? '· copiados do inTouch às ' + serrHora(imp) + ' de ' + serrDdMm(imp) : ''}</span></h3>
+    ${pend.length ? `<table class="serr-tab"><tr><th>Entrada</th><th>OV</th><th>OF</th><th>Modelo</th><th>Trabalho</th><th class="r">Qtd</th><th>Nota da linha</th><th></th></tr>
+    ${pend.map(p => {
+      const dias = Math.floor((agora - new Date(p.rejeitado_em).getTime()) / 86400000);
+      return `<tr><td style="${dias >= 3 ? 'color:var(--danger);font-weight:700' : ''}">${serrDdMm(p.rejeitado_em)}</td>
+        <td class="mono">${escHtml(p.ov || '')}</td><td class="mono">${escHtml(p.of || '')}</td><td class="mono">${escHtml(p.modelo || '')}</td>
+        <td>${escHtml(p.motivo || '')}${p.ativos.length ? ' <span class="serr-sub">(em curso: ' + escHtml(p.ativos.map(t => serrNome(t.operador)).join(', ')) + ')</span>' : ''}</td>
+        <td class="r">${p.resta}</td><td class="serr-sub">${escHtml(p.obs || '')}</td>
+        <td>${pode ? `<button onclick="serrResolver('${p.idrejeicao}')">Resolver</button>` : ''}</td></tr>`;
+    }).join('')}</table>` : '<div class="serr-sub">Nada pendente.</div>'}</div>`;
+
+  // Trabalhos dos últimos 14 dias
+  const desde14 = agora - 14 * 86400000;
+  const recentes = serr.trab.filter(t => t.estado !== 'cancelado' && new Date(t.inicio).getTime() >= desde14);
+  h += `<div class="serr-bloco" style="grid-column:1/-1"><h3>Trabalhos dos últimos 14 dias (${recentes.length})</h3>
+    ${recentes.length ? `<table class="serr-tab"><tr><th>Dia</th><th>Quem</th><th>Modelo</th><th>OV · OF</th><th>Trabalho</th><th>Origem</th><th class="r">Qtd</th><th class="r">Tempo</th><th>Excel</th><th></th></tr>
+    ${recentes.map(t => `<tr><td>${serrDdMm(t.fim || t.inicio)} ${serrHora(t.fim || t.inicio)}</td><td>${escHtml(serrNome(t.operador))}</td>
+      <td class="mono">${escHtml(t.modelo)}</td><td class="mono">${serrDocs(t.ov, t.of)}</td>
+      <td>${escHtml(t.trabalho)}${t.observacoes ? '<div class="serr-sub">' + escHtml(t.observacoes) + '</div>' : ''}</td><td>${escHtml(serrOrigemNome(t.origem))}</td>
+      <td class="r">${t.estado === 'concluido' ? t.quantidade : '<span class="serr-sub">' + t.qtd_prevista + ' (a decorrer)</span>'}</td>
+      <td class="r">${t.estado === 'concluido' ? serrDuracao(t.tempo_seg) : '<span data-serr-relogio="' + t.id + '" data-serr-modo="curto"></span>'}</td>
+      <td>${t.excel_em ? '✓' : ''}</td>
+      <td>${pode ? `<button onclick="serrAbrirEditar(${t.id})">Corrigir</button>` : ''}</td></tr>`).join('')}</table>` : '<div class="serr-sub">Ainda sem trabalhos na app.</div>'}</div>`;
+
+  // Desenhos para os telemóveis
+  h += `<div class="serr-bloco" style="grid-column:1/-1"><h3>Desenhos para os serralheiros</h3>
+    ${pode ? `<div class="serr-up">
+      <input id="serr-up-ov" placeholder="OV (opcional)" inputmode="numeric">
+      <input id="serr-up-modelo" placeholder="Modelo (opcional), ex.: CLC6F04D_V">
+      <input id="serr-up-titulo" placeholder="Descrição, ex.: furação braço Bastet" style="grid-column:1/-1">
+      <input id="serr-up-ficheiro" type="file" accept="application/pdf" style="grid-column:1/-1">
+    </div>
+    <button class="serr-btn serr-b-pri" style="width:auto;padding:9px 16px;font-size:14px" id="serr-up-ok" onclick="serrCarregarDesenho()">⬆ Carregar PDF</button>
+    <span class="serr-sub">Aparece "📐 Desenho" nos telemóveis nas linhas com a mesma OV ou o mesmo modelo.</span>` : ''}
+    ${serr.desenhos.map(d => `<div class="serr-pdf"><div class="ic">PDF</div><div style="flex:1">
+      <a href="${serrUrlDesenho(d)}" target="_blank" rel="noopener">${d.ov ? 'OV ' + escHtml(d.ov) : ''}${d.ov && d.modelo ? ' · ' : ''}${d.modelo ? escHtml(d.modelo) : ''}</a>
+      ${d.titulo ? ' — ' + escHtml(d.titulo) : ''}<div class="serr-sub">${escHtml(serrNome(d.carregado_por))} · ${serrDdMm(d.carregado_em)}${d.tamanho ? ' · ' + Math.round(d.tamanho / 1024) + ' KB' : ''}</div></div>
+      ${pode ? `<button class="serr-link" style="margin:0" onclick="serrApagarDesenho(${d.id})">Apagar</button>` : ''}</div>`).join('') || '<div class="serr-sub" style="margin-top:8px">Ainda não há desenhos carregados.</div>'}
+  </div></div>`;
+  el.innerHTML = h;
+  serrTique();
+}
+
+async function serrResolver(idrej) {
+  const p = serrPendentes().find(x => x.idrejeicao === idrej);
+  if (!p) return;
+  const motivo = prompt(`Dar por resolvida a rejeição ${p.modelo} · ${p.motivo} (${p.resta} un.) sem trabalho na app.\nMotivo (ex.: sucata, feito fora da app, erro da linha):`);
+  if (!motivo || !motivo.trim()) return;
+  try {
+    await sbFetch('/serr_resolvidos', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: { idrejeicao: idrej, quantidade: null, motivo: motivo.trim(), por: serrEu(), em: new Date().toISOString() } });
+    await serrCarregar();
+  } catch (e) { showToast('Não gravou: ' + e.message); }
+  serrAdminRender();
+}
+
+function serrAbrirEditar(id) {
+  const t = serr.trab.find(x => x.id === id);
+  if (!t) return;
+  const ativo = t.estado !== 'concluido';
+  document.getElementById('serr-editar-corpo').innerHTML = `
+    <div class="modal-top"><div class="modal-title">Corrigir trabalho</div><button class="btn-close" onclick="closeModal('modal-serr-editar')">✕</button></div>
+    <div class="serr-sub"><b>${escHtml(serrNome(t.operador))}</b> · <span class="serr-mod">${escHtml(t.modelo)}</span> · ${serrDocs(t.ov, t.of)} · início ${serrDdMm(t.inicio)} ${serrHora(t.inicio)}</div>
+    ${t.excel_em ? '<div class="serr-nota aviso">Este trabalho já passou para a Tabela10: corrija também a linha no Excel.</div>' : ''}
+    ${ativo ? '<div class="serr-nota">Ainda está a decorrer: ao gravar fica terminado com estes valores.</div>' : ''}
+    <div class="serr-lbl">Trabalho</div>
+    <select class="serr-input" id="serr-ed-trab">${SERR_TRABALHOS.map(x => `<option ${x === t.trabalho ? 'selected' : ''}>${escHtml(x)}</option>`).join('')}</select>
+    <div class="serr-lbl">Origem</div>
+    <select class="serr-input" id="serr-ed-orig">${SERR_ORIGENS.map(([v, n]) => `<option value="${escHtml(v)}" ${v === t.origem ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select>
+    <div class="serr-up" style="margin-top:12px">
+      <label class="serr-sub">Quantidade feita<input class="serr-input" id="serr-ed-qtd" type="number" min="1" value="${t.quantidade != null ? t.quantidade : t.qtd_prevista}"></label>
+      <label class="serr-sub">Tempo (minutos)<input class="serr-input" id="serr-ed-min" type="number" min="0" value="${Math.round(serrSeg(t) / 60)}"></label>
+    </div>
+    <div class="serr-lbl">Observações</div>
+    <input class="serr-input" id="serr-ed-obs" value="${escHtml(t.observacoes || '')}">
+    <button class="serr-btn serr-b-ok" style="margin-top:12px" onclick="serrGravarEditar(${t.id})">Gravar correção</button>
+    <button class="serr-link" style="color:var(--danger)" onclick="serrAnularAdmin(${t.id})">Anular este trabalho</button>`;
+  openModal('modal-serr-editar');
+}
+async function serrGravarEditar(id) {
+  const t = serr.trab.find(x => x.id === id);
+  const qtd = parseInt(document.getElementById('serr-ed-qtd').value, 10);
+  const min = parseInt(document.getElementById('serr-ed-min').value, 10);
+  if (!(qtd >= 1) || !(min >= 0)) { showToast('Quantidade e tempo têm de ser números.'); return; }
+  const campos = {
+    trabalho: document.getElementById('serr-ed-trab').value,
+    origem: document.getElementById('serr-ed-orig').value,
+    quantidade: qtd, tempo_seg: min * 60,
+    observacoes: document.getElementById('serr-ed-obs').value.trim() || null,
+    editado_por: serrEu(),
+  };
+  if (t.estado !== 'concluido') {
+    const fim = new Date();
+    Object.assign(campos, { estado: 'concluido', fim: fim.toISOString(), pausa_desde: null, data_entrada: t.data_entrada || serrDia(fim) });
+  }
+  try { await serrPatch(id, campos); closeModal('modal-serr-editar'); }
+  catch (e) { showToast('Não gravou: ' + e.message); }
+  serrAdminRender();
+}
+async function serrAnularAdmin(id) {
+  if (!confirm('Anular este trabalho? Deixa de contar no painel e não passa para o Excel.')) return;
+  try { await serrPatch(id, { estado: 'cancelado', editado_por: serrEu(), fim: serr.trab.find(x => x.id === id).fim || new Date().toISOString() }); closeModal('modal-serr-editar'); }
+  catch (e) { showToast('Não gravou: ' + e.message); }
+  serrAdminRender();
+}
+
+async function serrCarregarDesenho() {
+  const f = document.getElementById('serr-up-ficheiro').files[0];
+  const ov = document.getElementById('serr-up-ov').value.trim();
+  const modelo = document.getElementById('serr-up-modelo').value.trim().toUpperCase();
+  const titulo = document.getElementById('serr-up-titulo').value.trim();
+  if (!f) { showToast('Escolha o PDF.'); return; }
+  if (!ov && !modelo) { showToast('Indique a OV ou o modelo a que o desenho pertence.'); return; }
+  if (f.size > 20 * 1024 * 1024) { showToast('O PDF tem mais de 20 MB.'); return; }
+  const btn = document.getElementById('serr-up-ok');
+  btn.disabled = true;
+  const nome = f.name.replace(/\.pdf$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 60);
+  const caminho = `${Date.now()}_${nome || 'desenho'}.pdf`;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${SERR_BUCKET}/${caminho}`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/pdf', 'x-upsert': 'false' },
+      body: f,
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + (await r.text()).slice(0, 200));
+    await sbFetch('/serr_desenhos', { method: 'POST', prefer: 'return=minimal',
+      body: { ov: ov || null, modelo: modelo || null, titulo: titulo || null, caminho, tamanho: f.size, carregado_por: serrEu() } });
+    showToast('📐 Desenho carregado.');
+    await serrCarregar();
+  } catch (e) { showToast('Não carregou: ' + e.message); }
+  btn.disabled = false;
+  serrAdminRender();
+}
+async function serrApagarDesenho(id) {
+  const d = serr.desenhos.find(x => x.id === id);
+  if (!d || !confirm('Apagar este desenho? Deixa de aparecer nos telemóveis.')) return;
+  try {
+    await fetch(`${SUPABASE_URL}/storage/v1/object/${SERR_BUCKET}/${d.caminho}`, {
+      method: 'DELETE', headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON } });
+    await sbFetch('/serr_desenhos?id=eq.' + id, { method: 'DELETE' });
+    await serrCarregar();
+  } catch (e) { showToast('Não apagou: ' + e.message); }
+  serrAdminRender();
 }
 
 // =====================================================
