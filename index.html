@@ -7418,12 +7418,16 @@ async function serrCarregar() {
       let desde = Date.now() - 62 * 86400000;
       pend.forEach(p => { desde = Math.min(desde, new Date(p.rejeitado_em).getTime() - 86400000); });
       const desdeIso = new Date(desde).toISOString();
-      const [trab, resolv, des] = await Promise.all([
+      const [trab, resolv, des, plano] = await Promise.all([
         sbFetch('/serr_trabalhos?select=*&or=(estado.in.(em_curso,pausa),criado_em.gte.' + desdeIso + ')&order=id.desc&limit=5000'),
         sbFetch('/serr_resolvidos?select=*'),
         sbFetch('/serr_desenhos?select=*&order=carregado_em.desc'),
+        sbFetch('/plan_items?select=id,ov,model,desc_item,qty_pedida,qty_entregue,entregue_nota,plans!inner(nome,data,tipo,grupo)'
+          + '&entregue_nota=ilike.' + encodeURIComponent('Stock Modificado*')
+          + '&plans.tipo=eq.pintura&plans.grupo=neq.acessorios&plans.data=gte.' + SERR_PLANOS_DESDE).catch(() => []),
       ]);
       serr.pend = pend; serr.trab = trab; serr.resolv = resolv; serr.desenhos = des;
+      serr.plano = (plano || []).map(serrDoPlano);
       serr.lido = new Date();
     } catch (e) {
       showToast('Serralharia: ' + e.message);
@@ -7436,6 +7440,17 @@ async function serrCarregar() {
 
 // Rejeições da linha ainda por fazer: o que o inTouch dá, menos o feito na app
 // e o que o admin deu por resolvido. "livre" desconta os trabalhos já começados.
+// Colunas de Stock Modificado dos planos de pintura (2026-12-21): entram nos
+// pendentes como "Alterar coluna" (origem Parque). Saem quando os serralheiros
+// as terminam na app, quando o admin as resolve, ou quando já foram entregues à
+// pintura (nesse caso a alteração já foi feita).
+const SERR_PLANOS_DESDE = '2026-12-01';
+function serrDoPlano(i) {
+  const extra = String(i.entregue_nota || '').replace(/^stock modificado\s*/i, '').trim();
+  return { idrejeicao: 'plano:' + i.id, fonte: 'plano', plano: i.plans.nome, ov: i.ov || null, of: null,
+    modelo: i.model, designacao: i.desc_item || '', qtd: Number(i.qty_pedida) || 0, entregue: Number(i.qty_entregue) || 0,
+    motivo: 'Alterar coluna', obs: extra, rejeitado_em: i.plans.data + 'T08:00:00', acabamento: '' };
+}
 function serrPendentes() {
   const feito = {}, ativos = {}, res = {};
   serr.trab.forEach(t => {
@@ -7444,8 +7459,10 @@ function serrPendentes() {
     else if (t.estado === 'em_curso' || t.estado === 'pausa') (ativos[t.idrejeicao] = ativos[t.idrejeicao] || []).push(t);
   });
   serr.resolv.forEach(r => { res[r.idrejeicao] = r.quantidade == null ? Infinity : Number(r.quantidade); });
-  return serr.pend.map(p => {
-    const resta = Number(p.qtd) - (feito[p.idrejeicao] || 0) - (res[p.idrejeicao] || 0);
+  const todos = serr.pend.concat(serr.plano || []).sort((a, b) => String(a.rejeitado_em).localeCompare(String(b.rejeitado_em)));
+  return todos.map(p => {
+    const feitoAqui = (feito[p.idrejeicao] || 0) + (res[p.idrejeicao] || 0);
+    const resta = Number(p.qtd) - (p.fonte === 'plano' ? Math.max(feitoAqui, p.entregue || 0) : feitoAqui);
     const at = ativos[p.idrejeicao] || [];
     const livre = resta - at.reduce((s, t) => s + (t.qtd_prevista || 0), 0);
     return { ...p, resta, livre, ativos: at };
@@ -7537,7 +7554,7 @@ function serrRender() {
     <button class="serr-btn serr-b-linha" style="margin-top:8px" onclick="serrAbrirCesta()">🧺 Reforço de cesta</button>`;
   const nPend = pend.filter(p => p.livre > 0).length;
   h += `<div class="serr-tabs">
-    <button class="${serr.tab === 'pend' ? 'on' : ''}" onclick="serr.tab='pend';serrRender()">Pendentes da linha${nPend ? `<span class="serr-n">${nPend}</span>` : ''}</button>
+    <button class="${serr.tab === 'pend' ? 'on' : ''}" onclick="serr.tab='pend';serrRender()">Pendentes${nPend ? `<span class="serr-n">${nPend}</span>` : ''}</button>
     <button class="${serr.tab === 'feitos' ? 'on' : ''}" onclick="serr.tab='feitos';serrRender()">Feitos hoje · ${feitos.reduce((s, t) => s + (t.quantidade || 0), 0)}</button></div>`;
   if (!serr.lido) h += '<div class="serr-vazio">A carregar…</div>';
   else if (serr.tab === 'pend') h += serrListaPendentes(pend);
@@ -7591,18 +7608,20 @@ function serrListaPendentes(pend) {
   grupos.forEach(l => {
     const p0 = l[0];
     h += `<div class="serr-card">
-      <div class="serr-ch"><div><span class="serr-mod">${modeloHtml(p0.modelo)}</span>${serrAcab(p0.acabamento)}</div><div class="serr-sub">${serrDocs(p0.ov, p0.of)}</div></div>
+      <div class="serr-ch"><div><span class="serr-mod">${modeloHtml(p0.modelo)}</span>${p0.fonte === 'plano' ? '<span class="serr-tag mod">Stock Modificado</span>' : serrAcab(p0.acabamento)}</div><div class="serr-sub">${serrDocs(p0.ov, p0.of)}</div></div>
       <div class="serr-sub">${escHtml(p0.designacao || '')}${serrBotaoDesenho(p0.ov, p0.modelo)}</div>`;
     l.forEach(p => {
       const dias = Math.floor((agora - new Date(p.rejeitado_em).getTime()) / 86400000);
-      const quando = `${p.extra ? 'extra · ' : ''}linha · ${serrDdMm(p.rejeitado_em)} ${serrHora(p.rejeitado_em)}${dias >= 3 ? ` · há ${dias} dias` : ''}`;
+      const quando = p.fonte === 'plano'
+        ? `parque → pintura · ${escHtml(p.plano)}`
+        : `${p.extra ? 'extra · ' : ''}linha · ${serrDdMm(p.rejeitado_em)} ${serrHora(p.rejeitado_em)}${dias >= 3 ? ` · há ${dias} dias` : ''}`;
       const quem = p.ativos.map(t => serrNome(t.operador)).join(', ');
       const botao = p.livre > 0
         ? `<button class="serr-ini" onclick="serrAbrirIniciar('${p.idrejeicao}')">▶ Iniciar</button>`
         : `<div class="serr-ocupado">em curso<br>${escHtml(quem)}</div>`;
       h += `<div class="serr-ln"><div class="serr-q">${p.livre > 0 ? p.livre : p.resta}</div>
-        <div class="serr-m">${escHtml(p.motivo || 'Outro')}<i class="${dias >= 3 ? 'velho' : ''}">${quando}${p.livre > 0 && quem ? ' · em curso: ' + escHtml(quem) : ''}</i></div>${botao}</div>`;
-      if (p.obs) h += `<div class="serr-obs">💬 Linha: ${escHtml(p.obs)}</div>`;
+        <div class="serr-m">${escHtml(p.motivo || 'Outro')}<i class="${dias >= 3 && p.fonte !== 'plano' ? 'velho' : ''}">${quando}${p.livre > 0 && quem ? ' · em curso: ' + escHtml(quem) : ''}</i></div>${botao}</div>`;
+      if (p.obs) h += `<div class="serr-obs">💬 ${p.fonte === 'plano' ? 'Plano' : 'Linha'}: ${escHtml(p.obs)}</div>`;
     });
     h += '</div>';
   });
@@ -7713,7 +7732,8 @@ function serrRenderIniciar() {
     <div class="modal-top"><div class="modal-title">Iniciar trabalho</div><button class="btn-close" onclick="closeModal('modal-serr-iniciar')">✕</button></div>
     <div><span class="serr-mod" style="font-size:18px">${modeloHtml(p.modelo)}</span>${serrAcab(p.acabamento)}</div>
     <div class="serr-sub">${serrDocs(p.ov, p.of)} · rejeitada na linha a ${serrDdMm(p.rejeitado_em)}</div>
-    ${p.obs ? `<div class="serr-obs">💬 Linha: ${escHtml(p.obs)}</div>` : ''}
+    ${p.obs ? `<div class="serr-obs">💬 ${p.fonte === 'plano' ? 'Plano' : 'Linha'}: ${escHtml(p.obs)}</div>` : ''}
+    ${p.fonte === 'plano' ? `<div class="serr-sub">Stock Modificado · ${escHtml(p.plano)}</div>${serrBotaoDesenho(p.ov, p.modelo, true)}` : ''}
     <div class="serr-lbl">Trabalho</div>
     ${serrChipsHtml(SERR_TRABALHOS, f.trabalho, 'serrIniciarTrabalho')}
     <div class="serr-lbl">Quantas vai fazer agora?</div>
@@ -7731,12 +7751,13 @@ async function serrConfirmarIniciar() {
   btn.disabled = true;
   try {
     await serrComecar({
-      origem: f.trabalho === 'Alterar coluna' ? 'Stock' : 'Linha',
+      origem: f.trabalho === 'Alterar coluna' || p.fonte === 'plano' ? 'Stock' : 'Linha',
       idrejeicao: p.idrejeicao, ov: p.ov || null, of: p.of || null, modelo: p.modelo || p.material,
       designacao: p.designacao || null, trabalho: f.trabalho, qtd_prevista: qtd,
       zona_amassadela: p.zona_amassadela || null, momento_amassadela: p.momento_amassadela || null,
       observacoes: document.getElementById('serr-ini-obs').value.trim() || null,
-      obs_linha: p.obs || null, data_entrada: serrDia(p.rejeitado_em),
+      obs_linha: p.fonte === 'plano' ? null : (p.obs || null),
+      data_entrada: p.fonte === 'plano' ? null : serrDia(p.rejeitado_em),
     });
     closeModal('modal-serr-iniciar');
     serr.form = null;
@@ -8000,8 +8021,8 @@ function serrAdminRender() {
   const imp = serr.pend.reduce((m, p) => (p.importado_em > m ? p.importado_em : m), '');
 
   let h = `<div class="serr-kpis">
-    <div class="serr-kpi"><div class="t">Pendentes da linha</div><div class="v">${colPend} <span style="font-size:15px;color:var(--text-muted)">colunas</span></div>
-      <div class="s">${pend.length} rejeições${pend.length ? ` · a mais antiga há <b style="color:${velho >= 3 ? 'var(--danger)' : 'inherit'}">${velho} dias</b>` : ''}</div></div>
+    <div class="serr-kpi"><div class="t">Pendentes (linha + stock modificado)</div><div class="v">${colPend} <span style="font-size:15px;color:var(--text-muted)">colunas</span></div>
+      <div class="s">${pend.length} linhas${pend.length ? ` · a mais antiga há <b style="color:${velho >= 3 ? 'var(--danger)' : 'inherit'}">${velho} dias</b>` : ''}</div></div>
     <div class="serr-kpi"><div class="t">Feitas esta semana</div><div class="v">${totQ}</div><div class="s">${txtOp(qSem, v => v)}</div></div>
     <div class="serr-kpi"><div class="t">Horas de trabalho (semana)</div><div class="v">${horas(totH)}</div><div class="s">${txtOp(hSem, horas)}</div></div>
     <div class="serr-kpi"><div class="t">Agora</div>${ativos.length ? ativos.map(t => `<div class="s" style="margin-top:6px">
@@ -8050,15 +8071,16 @@ function serrAdminRender() {
     }).join('')}</table>` : '<div class="serr-sub">Ainda sem trabalhos terminados na app.</div>'}</div>`;
 
   // Pendentes da linha
-  h += `<div class="serr-bloco" style="grid-column:1/-1"><h3>Pendentes da linha (${pend.length})
+  h += `<div class="serr-bloco" style="grid-column:1/-1"><h3>Pendentes (${pend.length})
       <span class="serr-sub">${imp ? '· copiados do inTouch às ' + serrHora(imp) + ' de ' + serrDdMm(imp) : ''}</span></h3>
-    ${pend.length ? `<table class="serr-tab"><tr><th>Entrada</th><th>OV</th><th>OF</th><th>Modelo</th><th>Trabalho</th><th class="r">Qtd</th><th>Nota da linha</th><th></th></tr>
+    ${pend.length ? `<table class="serr-tab"><tr><th>Entrada</th><th>OV</th><th>OF</th><th>Modelo</th><th>Trabalho</th><th class="r">Qtd</th><th>Nota</th><th>Desenho</th><th></th></tr>
     ${pend.map(p => {
       const dias = Math.floor((agora - new Date(p.rejeitado_em).getTime()) / 86400000);
       return `<tr><td style="${dias >= 3 ? 'color:var(--danger);font-weight:700' : ''}">${serrDdMm(p.rejeitado_em)}</td>
         <td class="mono">${escHtml(p.ov || '')}</td><td class="mono">${escHtml(p.of || '')}</td><td class="mono">${escHtml(p.modelo || '')}</td>
         <td>${escHtml(p.motivo || '')}${p.ativos.length ? ' <span class="serr-sub">(em curso: ' + escHtml(p.ativos.map(t => serrNome(t.operador)).join(', ')) + ')</span>' : ''}</td>
-        <td class="r">${p.resta}</td><td class="serr-sub">${escHtml(p.obs || '')}</td>
+        <td class="r">${p.resta}</td><td class="serr-sub">${p.fonte === 'plano' ? '<span class="serr-tag mod" style="margin:0 4px 0 0">Stock Modificado</span>' + escHtml(p.plano) + (p.obs ? ' · ' + escHtml(p.obs) : '') : escHtml(p.obs || '')}</td>
+        <td>${serrCelulaDesenho(p, pode)}</td>
         <td>${pode ? `<button onclick="serrResolver('${p.idrejeicao}')">Resolver</button>` : ''}</td></tr>`;
     }).join('')}</table>` : '<div class="serr-sub">Nada pendente.</div>'}</div>`;
 
@@ -8157,16 +8179,26 @@ async function serrAnularAdmin(id) {
   serrAdminRender();
 }
 
-async function serrCarregarDesenho() {
-  const f = document.getElementById('serr-up-ficheiro').files[0];
-  const ov = document.getElementById('serr-up-ov').value.trim();
-  const modelo = document.getElementById('serr-up-modelo').value.trim().toUpperCase();
-  const titulo = document.getElementById('serr-up-titulo').value.trim();
+function serrCelulaDesenho(p, pode) {
+  const l = serrDesenhosDe(p.ov, p.modelo);
+  if (l.length) return `<a href="${serrUrlDesenho(l[0])}" target="_blank" rel="noopener" style="color:var(--success);font-weight:700">📐 ✓${l.length > 1 ? ' ' + l.length : ''}</a>`;
+  if (!pode) return '<span class="serr-sub">—</span>';
+  // Nas de Stock Modificado o desenho é o que interessa: botão em destaque
+  const forte = p.fonte === 'plano' ? ' style="background:#fff7ed;border-color:#f97316;color:#c2410c"' : '';
+  return `<button${forte} onclick="serrEscolherPdf('${escHtml(p.ov || '')}','${escHtml(p.modelo || '')}')">⬆ Carregar</button>`;
+}
+function serrEscolherPdf(ov, modelo) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'application/pdf';
+  inp.onchange = () => { if (inp.files[0]) serrEnviarPdf(inp.files[0], ov, modelo, '', null); };
+  inp.click();
+}
+// Grava o PDF na pasta dos desenhos e a ficha (OV / modelo) que o liga às linhas
+async function serrEnviarPdf(f, ov, modelo, titulo, btn) {
   if (!f) { showToast('Escolha o PDF.'); return; }
   if (!ov && !modelo) { showToast('Indique a OV ou o modelo a que o desenho pertence.'); return; }
   if (f.size > 20 * 1024 * 1024) { showToast('O PDF tem mais de 20 MB.'); return; }
-  const btn = document.getElementById('serr-up-ok');
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   const nome = f.name.replace(/\.pdf$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 60);
   const caminho = `${Date.now()}_${nome || 'desenho'}.pdf`;
   try {
@@ -8177,12 +8209,17 @@ async function serrCarregarDesenho() {
     });
     if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + (await r.text()).slice(0, 200));
     await sbFetch('/serr_desenhos', { method: 'POST', prefer: 'return=minimal',
-      body: { ov: ov || null, modelo: modelo || null, titulo: titulo || null, caminho, tamanho: f.size, carregado_por: serrEu() } });
-    showToast('📐 Desenho carregado.');
+      body: { ov: ov || null, modelo: (modelo || '').toUpperCase() || null, titulo: titulo || null, caminho, tamanho: f.size, carregado_por: serrEu() } });
+    showToast('📐 Desenho carregado' + (ov ? ' para a OV ' + ov : '') + '.');
     await serrCarregar();
   } catch (e) { showToast('Não carregou: ' + e.message); }
-  btn.disabled = false;
+  if (btn) btn.disabled = false;
   serrAdminRender();
+}
+async function serrCarregarDesenho() {
+  return serrEnviarPdf(document.getElementById('serr-up-ficheiro').files[0],
+    document.getElementById('serr-up-ov').value.trim(), document.getElementById('serr-up-modelo').value.trim(),
+    document.getElementById('serr-up-titulo').value.trim(), document.getElementById('serr-up-ok'));
 }
 async function serrApagarDesenho(id) {
   const d = serr.desenhos.find(x => x.id === id);
