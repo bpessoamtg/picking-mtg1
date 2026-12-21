@@ -7762,7 +7762,7 @@ function serrRenderOutro() {
         <div class="serr-sub">${escHtml((r.designacao || '').slice(0, 70))}</div>
         <div class="serr-sub">${serrDocs(r.ov, r.of)}${r.quantidade != null ? ' · ' + Number(r.quantidade) + ' un.' : ''}${r.cliente ? ' · ' + escHtml(r.cliente.slice(0, 28)) : ''}</div></div>`).join('');
   } else if (f.res) {
-    res = `<div class="serr-nota aviso">Não encontrei "${escHtml(f.termo)}" na lista das colunas (últimos 12 meses). Escreva o modelo:</div>
+    res = `<div class="serr-nota aviso">Não encontrei "${escHtml(f.termo)}" nas OFs de colunas desde 2025. Escreva o modelo:</div>
       <input class="serr-input" id="serr-out-manual" placeholder="Modelo, ex.: CLC6F04D_V" value="${escHtml(f.manual)}" oninput="serr.form.manual=this.value" style="margin-top:6px">`;
   }
   const aviso = f.trabalho === 'Alterar coluna' ? '<div class="serr-nota">"Alterar coluna" conta sempre como Parque (stock).</div>' : '';
