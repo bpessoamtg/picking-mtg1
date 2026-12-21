@@ -1061,6 +1061,23 @@ input, textarea, select { font-family: inherit; font-size: inherit; }
   border: 1.5px solid var(--border); background: var(--card); color: var(--primary);
   font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
 }
+button.btn-desenho { font-family: inherit; cursor: pointer; line-height: 1.4; }
+.des-sec { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin: 14px 2px 6px; }
+.des-sec:first-child { margin-top: 4px; }
+.des-item {
+  display: flex; align-items: center; gap: 12px; padding: 13px 14px; margin-bottom: 8px;
+  border: 1.5px solid var(--border); border-radius: 12px; background: var(--card);
+  color: var(--text); text-decoration: none; min-height: 54px;
+}
+.des-item:active { background: var(--bg); }
+.des-item.destaque { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
+.des-ic { font-size: 22px; flex-shrink: 0; }
+.des-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.des-txt b { font-size: 15.5px; font-family: ui-monospace, Consolas, monospace; letter-spacing: .02em; }
+.des-txt span { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.des-seta { font-size: 24px; color: var(--primary); font-weight: 700; }
+.des-vazio { padding: 18px 6px; text-align: center; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.des-pasta { display: block; margin-top: 10px; text-align: center; font-size: 13px; color: var(--primary); font-weight: 700; text-decoration: none; padding: 8px; }
 .entregas-pesquisa {
   width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1.5px solid var(--border);
   border-radius: 10px; font-size: 15px; background: var(--card); color: var(--text);
@@ -2127,7 +2144,18 @@ body.com-aviso-offline { padding-bottom: 56px; }
       data-i18n-placeholder="desenho_placeholder" placeholder="OV (ex.: 2607106)"
       onkeydown="if (event.key === 'Enter') abrirDesenhoDaPesquisa()">
     <button class="btn-primary" style="width:100%" onclick="abrirDesenhoDaPesquisa()" data-i18n="desenho_abrir">Abrir desenho</button>
-    <div class="entregas-aviso" data-i18n="desenho_nota">Abre o processo da OV na pasta das obras (só nos tablets e PCs com o programa instalado).</div>
+    <div class="entregas-aviso" data-i18n="desenho_nota">Mostra o processo de cada OF e o desenho do modelo. Funciona em todos os aparelhos.</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-desenhos" onclick="handleOverlayClick(event,'modal-desenhos')">
+  <div class="modal-sheet">
+    <div class="modal-top">
+      <div class="modal-title">📐 <span id="desenhos-titulo">Desenhos</span></div>
+      <button class="btn-close" onclick="closeModal('modal-desenhos')">✕</button>
+    </div>
+    <div id="desenhos-corpo"></div>
+    <div class="entregas-aviso" data-i18n="desenho_copia">Cópia da pasta das obras e dos modelos, atualizada às 8h30 e às 16h.</div>
   </div>
 </div>
 
@@ -2385,7 +2413,15 @@ const I18N = {
     desenho_placeholder: 'OV (ex.: 2607106)',
     desenho_abrir: 'Abrir desenho',
     desenho_botao: '📐 Desenho',
-    desenho_nota: 'Abre o processo da OV na pasta das obras (só nos tablets e PCs com o programa instalado).',
+    desenho_nota: 'Mostra o processo de cada OF e o desenho do modelo. Funciona em todos os aparelhos.',
+    desenho_a_procurar: 'A procurar desenhos…',
+    desenho_processo: 'Processo da OF',
+    desenho_modelo: 'Desenho do modelo',
+    desenho_manuais: 'Carregados à mão',
+    desenho_vazio: 'Ainda não há desenhos desta OV na app.<br>São copiados às 8h30 e às 16h, para as cargas e planos das próximas 3 semanas.',
+    desenho_pasta: 'Não está aqui? Abrir pela pasta da obra (PC)',
+    desenho_erro: 'Não foi possível procurar os desenhos (rede?).',
+    desenho_copia: 'Cópia da pasta das obras e dos modelos, atualizada às 8h30 e às 16h.',
     desenho_ov_invalida: 'Escreve uma OV com 7 dígitos',
     entregas_ov_nenhuma: 'Nenhuma linha de pintura com a OV {ov}.',
     entregas_ov_resumo_excel: 'Sem plano na app · {n} entregas no registo · {un} un.',
@@ -2746,7 +2782,15 @@ const I18N = {
     desenho_placeholder: 'Sales order (e.g. 2607106)',
     desenho_abrir: 'Open drawing',
     desenho_botao: '📐 Drawing',
-    desenho_nota: 'Opens the order process in the projects folder (only on tablets and PCs with the program installed).',
+    desenho_nota: 'Shows the process of each production order and the model drawing. Works on every device.',
+    desenho_a_procurar: 'Looking for drawings…',
+    desenho_processo: 'Production order process',
+    desenho_modelo: 'Model drawing',
+    desenho_manuais: 'Uploaded by hand',
+    desenho_vazio: 'No drawings for this order in the app yet.<br>They are copied at 8:30 and 16:00 for loads and plans of the next 3 weeks.',
+    desenho_pasta: 'Not here? Open from the projects folder (PC)',
+    desenho_erro: 'Could not look up the drawings (network?).',
+    desenho_copia: 'Copy of the projects and models folders, updated at 8:30 and 16:00.',
     desenho_ov_invalida: 'Type a 7-digit sales order',
     entregas_ov_nenhuma: 'No painting line with sales order {ov}.',
     entregas_ov_resumo_excel: 'No plan in the app · {n} deliveries in the log · {un} pcs',
@@ -4229,7 +4273,7 @@ async function showApp() {
   });
   // A app do parque só tem acessórios: as colunas não têm lá nada para fazer
   document.getElementById('btn-ir-parque').style.display = (veTudo(u) || u.group === 'acessorios') ? '' : 'none';
-  document.getElementById('btn-desenho-ov').style.display = DESENHOS_ATIVO ? '' : 'none';
+  document.getElementById('btn-desenho-ov').style.display = '';
 
   if (veTudo(u)) {
     setGroupView(state.groupView);
@@ -5606,7 +5650,7 @@ function renderItemRow(item, plan, opts) {
           ${refHtml}
         </div>
         <div class="item-desc">${escHtml(item.desc)}</div>
-        <div class="item-info">${cestaHtml}OV ${escHtml(item.ov || '—')}${botaoDesenho(item.ov)}${quem}</div>
+        <div class="item-info">${cestaHtml}OV ${escHtml(item.ov || '—')}${botaoDesenho(item.ov, item.ref, item.model)}${quem}</div>
         ${item.obsAdmin ? `<div class="obs-badge">\u{1F4AC} ${t('obs_badge')}: ${escHtml(item.obsAdmin)}</div>` : ''}
         ${origemBadge(item)}
         ${stockBadge(item)}
@@ -5680,7 +5724,7 @@ function renderItemRow(item, plan, opts) {
           ${opts.hideModel ? '' : `<div class="item-model" style="flex-shrink:0">${modeloHtml(item.model)}</div>`}
           ${showDesc ? `<div style="font-size:11px;color:var(--text-muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(item.desc)}</div>` : ''}
         </div>
-        <div style="font-size:13px;color:var(--text-muted);margin-top:1px">OV ${escHtml(item.ov || '—')}${botaoDesenho(item.ov)}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:1px">OV ${escHtml(item.ov || '—')}${botaoDesenho(item.ov, item.ref, item.model)}</div>
         ${item.obsAdmin ? `<div class="obs-badge">\u{1F4AC} ${t('obs_badge')}: ${escHtml(item.obsAdmin)}</div>` : ''}
         ${stockBadge(item)}
         ${opts.hideSap ? '' : sapBadge(item)}
@@ -6179,17 +6223,93 @@ function segundaDaSemana(d) {
 }
 
 // =====================================================
-// DESENHOS — o browser não abre pastas da rede: o botão chama o endereço
-// mtg1desenho:<OV>, que o Windows entrega ao programa instalado em cada aparelho
-// (Documents/desenhos-mtg1/instalar.cmd), e esse abre o PDF do processo.
-// Só faz sentido nos aparelhos Windows (tablets Chuwi e PCs).
+// DESENHOS (2026-12-21) — a tarefa das 8h30/16h copia para a nuvem da app o PDF
+// de processo de cada OF (pasta da obra; OVs das cargas e planos de hoje-5 a
+// hoje+21 e pendentes da serralharia) e os desenhos de codificação dos modelos
+// (lista do CPIS + pasta dos modelos). O botão abre-os no browser, em qualquer
+// aparelho. Nos PCs/tablets Windows fica a ligação antiga à pasta da obra
+// (mtg1desenho:, programa Documents/desenhos-mtg1) como alternativa.
 // =====================================================
-const DESENHOS_ATIVO = /Windows/.test(navigator.userAgent);
+const DESENHOS_PC = /Windows/.test(navigator.userAgent);
+const DESENHOS_URL = SUPABASE_URL + '/storage/v1/object/public/desenhos-obras/';
 
-function botaoDesenho(ov) {
+function desArg(v) { return escHtml(String(v || '').replace(/['"\\<>]/g, '').trim()); }
+function desCodigo(c) { return String(c || '').trim().toUpperCase(); }
+
+function botaoDesenho(ov, ref, model) {
   const n = String(ov || '').replace(/\D/g, '');
-  if (!DESENHOS_ATIVO || n.length < 6) return '';
-  return `<a class="btn-desenho" href="mtg1desenho:${n}" onclick="event.stopPropagation()">${t('desenho_botao')}</a>`;
+  if (n.length < 6 && !ref && !model) return '';
+  return `<button type="button" class="btn-desenho" onclick="event.stopPropagation();abrirDesenhos('${n}','${desArg(ref)}','${desArg(model)}')">${t('desenho_botao')}</button>`;
+}
+
+// Procura na lista da nuvem: processo pela OV; modelo pelo código SAP ou pelo
+// nome do modelo (variantes _V não: a alteração só está no processo)
+async function procurarDesenhos(ov, codigos) {
+  ov = String(ov || '').replace(/\D/g, '');
+  const cods = [...new Set((codigos || []).map(desCodigo))]
+    .filter(c => c.length >= 6 && !/_V$/.test(c) && /^[A-Z0-9.-]+$/.test(c));
+  const conds = [];
+  if (ov.length >= 6) conds.push(`and(tipo.eq.processo,ov.eq.${ov})`);
+  if (cods.length) {
+    const l = cods.join(',');
+    conds.push(`and(tipo.eq.modelo,codart.in.(${l}))`, `and(tipo.eq.modelo,modelo.in.(${l}))`);
+  }
+  if (!conds.length) return { processo: [], modelo: [] };
+  const rows = await sbFetch(`/desenhos_obras?select=tipo,ov,of,codart,modelo,ordem,titulo,caminho&or=(${conds.join(',')})&order=of.asc,ordem.asc,titulo.asc&limit=200`) || [];
+  const vistos = new Set();
+  const unico = r => (vistos.has(r.caminho) ? false : (vistos.add(r.caminho), true));
+  return {
+    processo: rows.filter(r => r.tipo === 'processo').filter(unico),
+    modelo: rows.filter(r => r.tipo === 'modelo').filter(unico),
+  };
+}
+
+// HTML da lista. opts.of: OF a pôr em primeiro; opts.manuais: [{url,titulo}]
+function htmlDesenhos(res, ov, opts = {}) {
+  const of = String(opts.of || '').replace(/\D/g, '');
+  const proc = res.processo.slice().sort((a, b) => (b.of === of) - (a.of === of));
+  const link = (url, icone, forte, fraco, destaque) => `<a class="des-item${destaque ? ' destaque' : ''}" href="${url}" target="_blank" rel="noopener" onclick="registarUso('desenho_abrir')">
+      <span class="des-ic">${icone}</span><span class="des-txt"><b>${escHtml(forte)}</b>${fraco ? `<span>${escHtml(fraco)}</span>` : ''}</span><span class="des-seta">›</span></a>`;
+  let h = '';
+  if (proc.length) {
+    h += `<div class="des-sec">${t('desenho_processo')}</div>` + proc.map(d => {
+      const [a, ...b] = String(d.titulo || '').split(' · ');
+      return link(DESENHOS_URL + d.caminho, '📄', a || ('OF' + (d.of || '')), b.join(' · '), of && d.of === of);
+    }).join('');
+  }
+  if (res.modelo.length) {
+    h += `<div class="des-sec">${t('desenho_modelo')}</div>` + res.modelo.map(d =>
+      link(DESENHOS_URL + d.caminho, '📐', d.titulo || d.modelo || d.codart, '')).join('');
+  }
+  if (opts.manuais && opts.manuais.length) {
+    h += `<div class="des-sec">${t('desenho_manuais')}</div>` + opts.manuais.map(m => link(m.url, '📎', m.titulo, '')).join('');
+  }
+  if (!h) h = `<div class="des-vazio">${t('desenho_vazio')}</div>`;
+  if (DESENHOS_PC && ov && ov.length >= 6 && !opts.semPasta) {
+    h += `<a class="des-pasta" href="mtg1desenho:${ov}">${t('desenho_pasta')}</a>`;
+  }
+  return h;
+}
+
+async function abrirDesenhos(ov, ref, model, of) {
+  registarUso('desenho');
+  ov = String(ov || '').replace(/\D/g, '');
+  document.getElementById('desenhos-titulo').textContent =
+    [ov ? 'OV ' + ov : '', model || ref || ''].filter(Boolean).join(' · ') || t('desenho_titulo');
+  const corpo = document.getElementById('desenhos-corpo');
+  corpo.innerHTML = `<div class="des-vazio">${t('desenho_a_procurar')}</div>`;
+  openModal('modal-desenhos');
+  try {
+    // Pela OV sozinha (pesquisa do cabeçalho): os modelos das linhas dessa OV
+    const cods = [ref, model];
+    if (!ref && !model && ov) plans.forEach(p => (p.items || []).forEach(i => {
+      if (String(i.ov || '').replace(/\D/g, '') === ov) cods.push(i.ref, i.model);
+    }));
+    const res = await procurarDesenhos(ov, cods);
+    corpo.innerHTML = htmlDesenhos(res, ov, { of });
+  } catch (e) {
+    corpo.innerHTML = `<div class="des-vazio">${t('desenho_erro')}</div>` + htmlDesenhos({ processo: [], modelo: [] }, ov, {}).replace(/<div class="des-vazio">.*?<\/div>/, '');
+  }
 }
 
 function abrirPesquisaDesenho() {
@@ -6201,7 +6321,8 @@ function abrirPesquisaDesenho() {
 function abrirDesenhoDaPesquisa() {
   const n = document.getElementById('desenho-ov').value.replace(/\D/g, '');
   if (n.length < 6) { showToast(t('desenho_ov_invalida')); return; }
-  location.href = 'mtg1desenho:' + n;
+  closeModal('modal-desenho');
+  abrirDesenhos(n, '', '');
 }
 
 async function abrirEntregasPintura() {
@@ -6313,7 +6434,7 @@ function htmlEntregasExcel(lista) {
       <div class="entregas-corpo">
         <div class="entregas-modelo">${e.modelo ? modeloHtml(e.modelo) : '—'}</div>
         <div class="entregas-info">${['OV ' + escHtml(e.ov), escHtml(e.operador || '—'),
-          e.grupo === 'colunas' ? t('label_colunas') : t('label_acessorios')].join(' · ')}${botaoDesenho(e.ov)}</div>
+          e.grupo === 'colunas' ? t('label_colunas') : t('label_acessorios')].join(' · ')}${botaoDesenho(e.ov, '', e.modelo)}</div>
       </div>
       <div class="entregas-qtd">+${escHtml(String(e.quantidade))}</div>
     </div>`).join('');
@@ -6377,7 +6498,7 @@ function renderEntregasOv() {
         <div class="entregas-hora data">${entregas.length ? '' : '—'}</div>
         <div class="entregas-corpo">
           <div class="entregas-modelo">${item.model ? modeloHtml(item.model) : '—'}</div>
-          <div class="entregas-info">${['OV ' + escHtml(item.ov || '—'), item.desc ? escHtml(item.desc) : ''].filter(Boolean).join(' · ')}${botaoDesenho(item.ov)}</div>
+          <div class="entregas-info">${['OV ' + escHtml(item.ov || '—'), item.desc ? escHtml(item.desc) : ''].filter(Boolean).join(' · ')}${botaoDesenho(item.ov, item.ref, item.model)}</div>
           <div class="entregas-estado ${estado}">${t('entregas_ov_' + estado, { entregue: ent, pedido: ped })}</div>
         </div>
       </div>`;
@@ -7371,7 +7492,7 @@ const SERR_MOMENTOS = ['Antes de galvanizar', 'Após galvanizar'];
 const SERR_PADRAO_MIN = { 'Soldar peças': 15, 'Soldar orelhas': 15, 'Soldar terra': 15, 'Soldar barra': 15, 'Outro': 15,
   'Solda aberta': 60, 'Amassada': 60 };
 const SERR_BUCKET = 'desenhos-serralharia';
-const serr = { pend: [], trab: [], resolv: [], desenhos: [], lido: null, tab: 'pend', relogio: null, ciclo: null,
+const serr = { pend: [], trab: [], resolv: [], desenhos: [], auto: [], lido: null, tab: 'pend', relogio: null, ciclo: null,
   cicloAdmin: null, aCarregar: null, form: null };
 
 function serrEu() { return state.currentUser ? state.currentUser.username : null; }
@@ -7422,12 +7543,13 @@ async function serrCarregar() {
         sbFetch('/serr_trabalhos?select=*&or=(estado.in.(em_curso,pausa),criado_em.gte.' + desdeIso + ')&order=id.desc&limit=5000'),
         sbFetch('/serr_resolvidos?select=*'),
         sbFetch('/serr_desenhos?select=*&order=carregado_em.desc'),
-        sbFetch('/plan_items?select=id,ov,model,desc_item,qty_pedida,qty_entregue,entregue_nota,plans!inner(nome,data,tipo,grupo)'
+        sbFetch('/plan_items?select=id,ov,model,ref,desc_item,qty_pedida,qty_entregue,entregue_nota,plans!inner(nome,data,tipo,grupo)'
           + '&entregue_nota=ilike.' + encodeURIComponent('Stock Modificado*')
           + '&plans.tipo=eq.pintura&plans.grupo=neq.acessorios&plans.data=gte.' + SERR_PLANOS_DESDE).catch(() => []),
       ]);
       serr.pend = pend; serr.trab = trab; serr.resolv = resolv; serr.desenhos = des;
       serr.plano = (plano || []).map(serrDoPlano);
+      serr.auto = await serrCarregarAuto().catch(() => serr.auto || []);
       serr.lido = new Date();
     } catch (e) {
       showToast('Serralharia: ' + e.message);
@@ -7448,7 +7570,7 @@ const SERR_PLANOS_DESDE = '2026-12-01';
 function serrDoPlano(i) {
   const extra = String(i.entregue_nota || '').replace(/^stock modificado\s*/i, '').trim();
   return { idrejeicao: 'plano:' + i.id, fonte: 'plano', plano: i.plans.nome, ov: i.ov || null, of: null,
-    modelo: i.model, designacao: i.desc_item || '', qtd: Number(i.qty_pedida) || 0, entregue: Number(i.qty_entregue) || 0,
+    modelo: i.model, material: i.ref || null, designacao: i.desc_item || '', qtd: Number(i.qty_pedida) || 0, entregue: Number(i.qty_entregue) || 0,
     motivo: 'Alterar coluna', obs: extra, rejeitado_em: i.plans.data + 'T08:00:00', acabamento: '' };
 }
 function serrPendentes() {
@@ -7485,24 +7607,49 @@ function serrDesenhosDe(ov, modelo) {
 function serrUrlDesenho(d) {
   return SUPABASE_URL + '/storage/v1/object/public/' + SERR_BUCKET + '/' + encodeURIComponent(d.caminho);
 }
-function serrBotaoDesenho(ov, modelo, grande) {
-  const l = serrDesenhosDe(ov, modelo);
-  if (!l.length) return '';
-  const acao = `serrVerDesenhos('${escHtml(String(ov || ''))}','${escHtml(String(modelo || ''))}')`;
+// Desenhos copiados da rede (processo da OF e desenho do modelo, ver DESENHOS):
+// índice dos pendentes, para saber de antemão onde há desenho
+async function serrCarregarAuto() {
+  const ovs = new Set(), cods = new Set();
+  [...serr.pend, ...serr.plano].forEach(p => {
+    const ov = String(p.ov || '').replace(/\D/g, '');
+    if (ov.length >= 6) ovs.add(ov);
+    [p.modelo, p.material].forEach(c => { c = desCodigo(c); if (c.length >= 6 && !/_V$/.test(c) && /^[A-Z0-9.-]+$/.test(c)) cods.add(c); });
+  });
+  const conds = [];
+  if (ovs.size) conds.push(`and(tipo.eq.processo,ov.in.(${[...ovs].join(',')}))`);
+  if (cods.size) { const l = [...cods].join(','); conds.push(`and(tipo.eq.modelo,codart.in.(${l}))`, `and(tipo.eq.modelo,modelo.in.(${l}))`); }
+  if (!conds.length) return [];
+  return await sbFetch(`/desenhos_obras?select=tipo,ov,of,codart,modelo&or=(${conds.join(',')})&limit=5000`) || [];
+}
+function serrAutoConta(ov, modelo, material) {
+  const o = String(ov || '').replace(/\D/g, ''), c = [desCodigo(modelo), desCodigo(material)].filter(Boolean);
+  return (serr.auto || []).filter(d => d.tipo === 'processo' ? (o && d.ov === o)
+    : c.some(x => !/_V$/.test(x) && (desCodigo(d.codart) === x || desCodigo(d.modelo) === x))).length;
+}
+function serrBotaoDesenho(ov, modelo, grande, of, material) {
+  const n = serrDesenhosDe(ov, modelo).length + serrAutoConta(ov, modelo, material);
+  // No trabalho em curso procura sempre (a OF pode ter vindo da pesquisa livre)
+  if (!n && !(grande && (ov || modelo))) return '';
+  const acao = `serrVerDesenhos('${desArg(ov)}','${desArg(modelo)}','${desArg(of)}','${desArg(material)}')`;
   return grande
-    ? `<button class="serr-btn serr-b-linha" style="margin-top:12px" onclick="${acao}">📐 Ver desenho${l.length > 1 ? 's (' + l.length + ')' : ''}</button>`
+    ? `<button class="serr-btn serr-b-linha" style="margin-top:12px" onclick="${acao}">📐 Ver desenho${n > 1 ? 's (' + n + ')' : ''}</button>`
     : `<button class="serr-des" onclick="${acao}">📐 Desenho</button>`;
 }
-function serrVerDesenhos(ov, modelo) {
+// Mesma janela da app: processo de cada OF (a desta em primeiro), desenho do
+// modelo e os carregados à mão
+async function serrVerDesenhos(ov, modelo, of, material) {
   registarUso('serr_desenho');
-  const l = serrDesenhosDe(ov, modelo);
-  if (l.length === 1) { window.open(serrUrlDesenho(l[0]), '_blank'); return; }
-  document.getElementById('serr-desenhos-corpo').innerHTML = `
-    <div class="modal-top"><div class="modal-title">📐 Desenhos</div><button class="btn-close" onclick="closeModal('modal-serr-desenhos')">✕</button></div>
-    ${l.map(d => `<div class="serr-pdf"><div class="ic">PDF</div><div style="flex:1">
-      <a href="${serrUrlDesenho(d)}" target="_blank" rel="noopener">${escHtml(d.titulo || d.modelo || d.ov || 'Desenho')}</a>
-      <div class="serr-sub">${d.ov ? 'OV ' + escHtml(d.ov) : ''} ${d.modelo ? escHtml(d.modelo) : ''}</div></div></div>`).join('')}`;
-  openModal('modal-serr-desenhos');
+  const manuais = serrDesenhosDe(ov, modelo).map(d => ({ url: serrUrlDesenho(d), titulo: d.titulo || d.modelo || ('OV ' + d.ov) }));
+  ov = String(ov || '').replace(/\D/g, '');
+  document.getElementById('desenhos-titulo').textContent = [ov ? 'OV ' + ov : '', modelo || ''].filter(Boolean).join(' · ') || 'Desenhos';
+  const corpo = document.getElementById('desenhos-corpo');
+  corpo.innerHTML = `<div class="des-vazio">${t('desenho_a_procurar')}</div>`;
+  openModal('modal-desenhos');
+  let res = { processo: [], modelo: [] };
+  try { res = await procurarDesenhos(ov, [modelo, material]); }
+  catch (e) { if (!manuais.length) { corpo.innerHTML = `<div class="des-vazio">${t('desenho_erro')}</div>`; return; } }
+  corpo.innerHTML = htmlDesenhos(res, ov, { of, manuais, semPasta: true });
 }
 
 // ---------- ecrã do serralheiro ----------
@@ -7582,7 +7729,7 @@ function serrCartaoCurso(t) {
     ${t.obs_linha ? `<div class="serr-obs">💬 Linha: ${escHtml(t.obs_linha)}</div>` : ''}
     <div class="serr-relogio" data-serr-relogio="${t.id}">--:--:--</div>
     <div class="serr-mini">tempo de trabalho${t.pausa_seg ? ` (pausas descontadas: ${serrDuracao(t.pausa_seg)})` : ''}</div>
-    ${serrBotaoDesenho(t.ov, t.modelo, true)}
+    ${serrBotaoDesenho(t.ov, t.modelo, true, t.of)}
     <div class="serr-acoes">
       <button class="serr-btn serr-b-warn" onclick="serrPausar(${t.id})">⏸ Pausa</button>
       <button class="serr-btn serr-b-ok" onclick="serrAbrirTerminar(${t.id})">✔ Terminar</button>
@@ -7616,7 +7763,7 @@ function serrListaPendentes(pend) {
     const p0 = l[0];
     h += `<div class="serr-card">
       <div class="serr-ch"><div><span class="serr-mod">${modeloHtml(p0.modelo)}</span>${p0.fonte === 'plano' ? '<span class="serr-tag mod">Stock Modificado</span>' : serrAcab(p0.acabamento)}</div><div class="serr-sub">${serrDocs(p0.ov, p0.of)}</div></div>
-      <div class="serr-sub">${escHtml(p0.designacao || '')}${serrBotaoDesenho(p0.ov, p0.modelo)}</div>`;
+      <div class="serr-sub">${escHtml(p0.designacao || '')}${serrBotaoDesenho(p0.ov, p0.modelo, false, p0.of, p0.material)}</div>`;
     l.forEach(p => {
       const dias = Math.floor((agora - new Date(p.rejeitado_em).getTime()) / 86400000);
       const quando = p.fonte === 'plano'
@@ -7740,7 +7887,7 @@ function serrRenderIniciar() {
     <div><span class="serr-mod" style="font-size:18px">${modeloHtml(p.modelo)}</span>${serrAcab(p.acabamento)}</div>
     <div class="serr-sub">${serrDocs(p.ov, p.of)} · rejeitada na linha a ${serrDdMm(p.rejeitado_em)}</div>
     ${p.obs ? `<div class="serr-obs">💬 ${p.fonte === 'plano' ? 'Plano' : 'Linha'}: ${escHtml(p.obs)}</div>` : ''}
-    ${p.fonte === 'plano' ? `<div class="serr-sub">Stock Modificado · ${escHtml(p.plano)}</div>${serrBotaoDesenho(p.ov, p.modelo, true)}` : ''}
+    ${p.fonte === 'plano' ? `<div class="serr-sub">Stock Modificado · ${escHtml(p.plano)}</div>${serrBotaoDesenho(p.ov, p.modelo, true, p.of, p.material)}` : ''}
     <div class="serr-lbl">Trabalho</div>
     ${serrChipsHtml(SERR_TRABALHOS, f.trabalho, 'serrIniciarTrabalho')}
     <div class="serr-lbl">Quantas vai fazer agora?</div>
@@ -8106,6 +8253,7 @@ function serrAdminRender() {
 
   // Desenhos para os telemóveis
   h += `<div class="serr-bloco" style="grid-column:1/-1"><h3>Desenhos para os serralheiros</h3>
+    <div class="serr-sub" style="margin-bottom:8px">O processo de cada OF e o desenho do modelo já aparecem sozinhos (cópia da pasta das obras e dos modelos às 8h30 e 16h). Carrega aqui só o que não estiver lá, por exemplo a alteração de uma coluna de stock.</div>
     ${pode ? `<div class="serr-up">
       <input id="serr-up-ov" placeholder="OV (opcional)" inputmode="numeric">
       <input id="serr-up-modelo" placeholder="Modelo (opcional), ex.: CLC6F04D_V">
@@ -8187,8 +8335,8 @@ async function serrAnularAdmin(id) {
 }
 
 function serrCelulaDesenho(p, pode) {
-  const l = serrDesenhosDe(p.ov, p.modelo);
-  if (l.length) return `<a href="${serrUrlDesenho(l[0])}" target="_blank" rel="noopener" style="color:var(--success);font-weight:700">📐 ✓${l.length > 1 ? ' ' + l.length : ''}</a>`;
+  const n = serrDesenhosDe(p.ov, p.modelo).length + serrAutoConta(p.ov, p.modelo, p.material);
+  if (n) return `<button class="serr-link" style="margin:0;color:var(--success);font-weight:700" onclick="serrVerDesenhos('${desArg(p.ov)}','${desArg(p.modelo)}','${desArg(p.of)}','${desArg(p.material)}')">📐 ✓${n > 1 ? ' ' + n : ''}</button>`;
   if (!pode) return '<span class="serr-sub">—</span>';
   // Nas de Stock Modificado o desenho é o que interessa: botão em destaque
   const forte = p.fonte === 'plano' ? ' style="background:#fff7ed;border-color:#f97316;color:#c2410c"' : '';
@@ -8305,7 +8453,7 @@ function registarUso(ecra) {
   // Botões "📐 Desenho" (ligações mtg1desenho:)
   document.addEventListener('click', ev => {
     const a = ev.target.closest && ev.target.closest('a[href^="mtg1desenho:"]');
-    if (a) registarUso('desenho');
+    if (a) registarUso('desenho_pasta');
   }, true);
 })();
 
