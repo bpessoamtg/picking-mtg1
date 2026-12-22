@@ -1507,8 +1507,12 @@ button.btn-desenho { font-family: inherit; cursor: pointer; line-height: 1.4; }
 }
 body.com-aviso-offline { padding-bottom: 56px; }
 /* Há mais de 2 min sem conseguir ler os planos: o que está no ecrã pode ser velho */
-.aviso-parado { background: #fee2e2; color: #991b1b; border-bottom: 2px solid #ef4444; font-size: 13.5px; font-weight: 700; line-height: 1.35; padding: 9px 16px; }
+.aviso-parado { position: fixed; top: 0; left: 0; right: 0; z-index: 150; background: #fee2e2; color: #991b1b; border-bottom: 2px solid #ef4444; font-size: 13.5px; font-weight: 700; line-height: 1.35; padding: 9px 16px; }
 .aviso-parado button { background: none; color: inherit; font: inherit; text-decoration: underline; padding: 4px 6px; cursor: pointer; }
+/* Fixa em cima em todos os ecrãs, também com um plano aberto: o resto desce o que ela ocupa */
+body.com-aviso-parado { padding-top: var(--parado-h, 0px); }
+body.com-aviso-parado .app-header, body.com-aviso-parado .detail-header, body.com-aviso-parado .serr-hdr { top: var(--parado-h, 0px); }
+body.com-aviso-parado .tabs { top: calc(68px + var(--parado-h, 0px)); }
 .hdr-atualizado { margin-left: 8px; white-space: nowrap; }
 /* Pintura: a OV comparada com o pedido no SAP */
 .ov-aviso { margin-top: 6px; font-size: 13px; font-weight: 700; border-radius: 7px; padding: 5px 9px; }
@@ -1757,6 +1761,7 @@ body.com-aviso-offline { padding-bottom: 56px; }
 </div>
 
 <div id="turno-overlay" role="dialog" aria-modal="true"></div>
+<div class="aviso-parado" id="aviso-parado" style="display:none" role="alert"></div>
 <div class="modal-overlay" id="modal-pin"><div class="modal-sheet"><div id="pin-corpo"></div></div></div>
 
 <!-- =====================================================
@@ -1787,7 +1792,6 @@ body.com-aviso-offline { padding-bottom: 56px; }
   </div>
 
   <div class="aviso-offline" id="aviso-offline" style="display:none" role="status"></div>
-  <div class="aviso-parado" id="aviso-parado" style="display:none" role="alert"></div>
 
   <!-- Admin group toggle -->
   <div class="group-toggle" id="group-toggle" style="display:none">
@@ -1871,7 +1875,6 @@ body.com-aviso-offline { padding-bottom: 56px; }
     <div><b>Serralharia</b><span id="serr-quem">—</span><span id="serr-atualizado"></span></div>
     <button onclick="doLogout()">Sair</button>
   </div>
-  <div class="aviso-parado" id="serr-parado" style="display:none" role="alert"></div>
   <div id="serr-corpo"></div>
 </div>
 
@@ -3462,15 +3465,15 @@ function atualizarHoraLeitura() {
   }
   // Um tablet que acabou de acordar tem 20 s para ler antes de se queixar
   const parado = !!de && !document.hidden && Date.now() - de > PARADO_MS && Date.now() - visivelDesde > 20000;
-  [['aviso-parado', !serralheiro], ['serr-parado', serralheiro]].forEach(([id, meu]) => {
-    const el = document.getElementById(id);
-    const mostrar = parado && meu;
-    el.style.display = mostrar ? '' : 'none';
-    if (hora && meu) hora.style.display = mostrar ? 'none' : '';
-    if (!mostrar) return;
+  const el = document.getElementById('aviso-parado');
+  if (hora) hora.style.display = parado ? 'none' : '';
+  el.style.display = parado ? '' : 'none';
+  if (parado) {
     const html = `${escHtml(t('parado_aviso', { tempo: tempoParado(Date.now() - de) }))} <button onclick="tentarLerAgora(this)">${escHtml(t('parado_tentar'))}</button>`;
     if (el.dataset.txt !== html) { el.dataset.txt = html; el.innerHTML = html; }
-  });
+    document.body.style.setProperty('--parado-h', el.offsetHeight + 'px');
+  }
+  document.body.classList.toggle('com-aviso-parado', parado);
 }
 async function tentarLerAgora(btn) {
   const u = state.currentUser;
@@ -4565,6 +4568,7 @@ function doLogout() {
     document.getElementById('screen-app').style.display = '';
   }
   state.currentUser = null;
+  atualizarHoraLeitura();
   state.lang = 'pt';
   applyI18n();
   if (state.activeTab === 'dashboard' || state.activeTab === 'serr') switchTab('carga');
