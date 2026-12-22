@@ -4335,6 +4335,12 @@ async function autenticar(user, pin) {
   }
   if (r.estado !== 'criar') return r;
   if (!r.reposto && !antigo) return { estado: 'errado' };
+  // Os administradores ficam com o PIN de sempre (Bruno, 2026-12-22): ao entrar
+  // pela primeira vez passa para o servidor sem perguntar nada
+  if (antigo && !r.reposto && u.role === 'admin') {
+    const g = await rpcLogin('picking_criar_pin', { p_utilizador: user, p_pin: pin, p_aparelho: esteAparelho() });
+    if (g.estado !== 'fraco') return g.estado === 'recusado' ? { estado: 'errado' } : g;
+  }
   return pedirPinNovo(user);
 }
 
@@ -4385,7 +4391,7 @@ async function pedirPinNovo(user) {
     return await janelaPin({
       titulo: t('pin_criar_titulo', { nome: u.name }),
       texto: t('pin_criar_texto') + (/\//.test(u.name) ? ' ' + t('pin_criar_partilhado') : ''),
-      botao: t('pin_guardar'), antigo: u.pin,
+      botao: t('pin_guardar'), antigo: u.role === 'admin' ? null : u.pin,
       gravar: pin => rpcLogin('picking_criar_pin', { p_utilizador: user, p_pin: pin, p_aparelho: esteAparelho() }),
     });
   } finally { state.lang = lang; }
@@ -4458,7 +4464,7 @@ function pinsHtml() {
   const eu = state.currentUser.username;
   return `<div class="dash-section"><div class="dash-section-title">🔑 PIN de acesso</div>
     <div class="dash-list-card" style="padding:14px">
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Cada um cria o seu na próxima entrada. O PIN do Bruno e o do Pedro abrem também os perfis dos operadores.</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Cada operador cria o seu na próxima entrada. O PIN do Bruno e o do Pedro abrem também os perfis dos operadores.</div>
     ${pinsEstado.filter(p => USERS[p.utilizador]).map(p => {
       const consulta = p.papel === 'consulta';
       const txt = p.tem_pin ? 'PIN criado em ' + serrDdMm(p.criado_em) : consulta ? 'entra sem PIN'
