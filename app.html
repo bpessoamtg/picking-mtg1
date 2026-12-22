@@ -2263,8 +2263,8 @@ body.com-aviso-parado .tabs { top: calc(68px + var(--parado-h, 0px)); }
 // CONSTANTS & USERS
 // =====================================================
 const USERS = {
-  adminbp: { pin: '1745', role: 'admin', name: 'Admin BP' },
-  adminpc: { pin: '2897', role: 'admin', name: 'Admin PC' },
+  adminbp: { role: 'admin', name: 'Admin BP' },
+  adminpc: { role: 'admin', name: 'Admin PC' },
   Carmona: { pin: '1111', role: 'picker', group: 'acessorios', name: 'Carmona' },
   Deepak:  { pin: '2222', role: 'picker', group: 'acessorios', name: 'Deepak', lang: 'en' },
   Bruno:   { pin: '1111', role: 'picker', group: 'colunas', name: 'Bruno' },
@@ -4335,12 +4335,6 @@ async function autenticar(user, pin) {
   }
   if (r.estado !== 'criar') return r;
   if (!r.reposto && !antigo) return { estado: 'errado' };
-  // Os administradores ficam com o PIN de sempre (Bruno, 2026-12-22): ao entrar
-  // pela primeira vez passa para o servidor sem perguntar nada
-  if (antigo && !r.reposto && u.role === 'admin') {
-    const g = await rpcLogin('picking_criar_pin', { p_utilizador: user, p_pin: pin, p_aparelho: esteAparelho() });
-    if (g.estado !== 'fraco') return g.estado === 'recusado' ? { estado: 'errado' } : g;
-  }
   return pedirPinNovo(user);
 }
 
@@ -4391,7 +4385,7 @@ async function pedirPinNovo(user) {
     return await janelaPin({
       titulo: t('pin_criar_titulo', { nome: u.name }),
       texto: t('pin_criar_texto') + (/\//.test(u.name) ? ' ' + t('pin_criar_partilhado') : ''),
-      botao: t('pin_guardar'), antigo: u.role === 'admin' ? null : u.pin,
+      botao: t('pin_guardar'), antigo: u.pin,
       gravar: pin => rpcLogin('picking_criar_pin', { p_utilizador: user, p_pin: pin, p_aparelho: esteAparelho() }),
     });
   } finally { state.lang = lang; }
