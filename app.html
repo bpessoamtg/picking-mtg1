@@ -2606,6 +2606,11 @@ const I18N = {
     confirm_apagar_plano: 'Apagar este plano?',
     toast_plano_apagado: 'Plano apagado',
     toast_nome_vazio: 'O nome não pode ficar vazio',
+    toast_indique_qtd: 'Escreva a quantidade antes de confirmar',
+    toast_plano_nao_gravado: 'NÃO ficou gravado: {msg}',
+    planos_antigos_a_ler: 'A carregar os planos antigos…',
+    planos_antigos_sem_rede: 'Sem rede: só estão à vista os planos do último mês',
+    erro_tempo: 'a rede não respondeu. Tenta outra vez.',
     toast_nome_atualizado: 'Nome do plano atualizado ✓',
     toast_observacao_guardada: 'Observação guardada ✓',
     toast_ficheiro_excel_carregado: 'Ficheiro Excel carregado ✓',
@@ -2975,6 +2980,11 @@ const I18N = {
     confirm_apagar_plano: 'Delete this plan?',
     toast_plano_apagado: 'Plan deleted',
     toast_nome_vazio: 'Name cannot be empty',
+    toast_indique_qtd: 'Type the quantity before confirming',
+    toast_plano_nao_gravado: 'NOT saved: {msg}',
+    planos_antigos_a_ler: 'Loading older plans…',
+    planos_antigos_sem_rede: 'No network: only the last month of plans is shown',
+    erro_tempo: 'the network did not answer. Try again.',
     toast_nome_atualizado: 'Plan name updated ✓',
     toast_observacao_guardada: 'Note saved ✓',
     toast_ficheiro_excel_carregado: 'Excel file loaded ✓',
@@ -3431,6 +3441,18 @@ let planosGuardados = null;   // texto da última cópia gravada, para não regr
 // a quota de tráfego do Supabase. Depois de uma leitura completa, o ciclo pede só
 // o que mudou (sql/picking_alteracoes.sql). Se aparecer ou desaparecer algum
 // plano ou linha (a assinatura dos ids muda), volta a ler tudo.
+//
+// Na abertura vêm só os planos do último mês (2026-12-22: ler todos desde maio
+// já ia em 2,7 MB). Os mais antigos continuam todos na base de dados e vêm
+// quando alguém os procura: "Todos", uma semana de pintura antiga, as Entregas
+// ou os desenhos de uma OV (carregarPlanosAntigos).
+const PLANOS_DIAS = 31;
+let antigosPedidos = false;      // este aparelho já pediu os antigos: a partir daqui lê tudo, até sair
+let semanasPintura = [];         // datas de todos os planos de pintura, para a lista de semanas
+function planosDesde() {
+  const d = new Date(); d.setDate(d.getDate() - PLANOS_DIAS);
+  return dataLocalISO(d);
+}
 let planosCrus = null;           // resposta crua da última leitura, com as alterações aplicadas
 let alteracoesDesde = null;      // hora do servidor da última leitura
 let assinaturaIds = null;
@@ -3456,7 +3478,11 @@ async function marcarVersao() {
 
 function guardarPlanosCrus() {
   const txt = JSON.stringify(planosCrus);
-  if (txt !== planosGuardados) { planosGuardados = txt; guardarCopia('plans', planosCrus); }
+  if (txt !== planosGuardados) {
+    planosGuardados = txt;
+    guardarCopia('plans', planosCrus);
+    if (antigosPedidos) guardarCopia('plans_todos', planosCrus);   // para "Todos" sem rede
+  }
 }
 
 // Aplica as alterações desde a última leitura. Devolve false quando é preciso
@@ -3477,10 +3503,11 @@ async function lerAlteracoes() {
   for (const p of r.planos) {
     const atual = porId.get(p.id);
     if (atual) Object.assign(atual, p, { plan_items: atual.plan_items });
+    else if (!p.data || p.data >= planosDesde()) return false;   // plano antigo que passou para uma data à vista
   }
   for (const i of r.linhas) {
     const plano = porId.get(i.plan_id);
-    if (!plano) return false;
+    if (!plano) continue;   // linha de um plano antigo, que não está carregado
     const k = plano.plan_items.findIndex(x => x.id === i.id);
     if (k >= 0) plano.plan_items[k] = i; else plano.plan_items.push(i);
   }
@@ -3499,7 +3526,11 @@ async function loadPlans() {
   try {
     const versao = await marcarVersao();
     // Na abertura não se espera mais de 6 s: com Wi-Fi fraco mais vale mostrar a cópia
-    const data = await comLimiteDeTempo(sbFetch(`/plans?select=${cols}&order=data.desc`), primeiraVez ? 6000 : 20000);
+    const todos = antigosPedidos;
+    const desde = planosDesde();
+    const filtro = todos ? '' : `&or=(data.gte.${desde},data.is.null)`;
+    const data = await comLimiteDeTempo(sbFetch(`/plans?select=${cols}${filtro}&order=data.desc`), primeiraVez ? 6000 : 20000);
+    if (antigosPedidos && !todos) return;   // entretanto pediram-se todos: vale essa leitura
     planosCrus = data || [];
     alteracoesDesde = versao ? versao.agora : null;
     assinaturaIds = versao ? versao.assinatura : null;
@@ -3526,6 +3557,43 @@ async function loadPlans() {
     showToast(t('toast_erro_carregar_dados', { msg: e.message }));
     throw e;
   }
+}
+
+// Traz também os planos com mais de um mês. Devolve quando já estão em memória
+// (sem rede usa a última cópia completa deste aparelho, se houver).
+let aLerAntigos = null;
+function carregarPlanosAntigos() {
+  if (antigosPedidos && !aLerAntigos) return Promise.resolve(true);
+  if (aLerAntigos) return aLerAntigos;
+  antigosPedidos = true;
+  showToast(t('planos_antigos_a_ler'));
+  aLerAntigos = (async () => {
+    try {
+      if (semRede()) throw new Error('sem rede');
+      await loadPlans();
+    } catch (e) {
+      antigosPedidos = false;
+      const copia = await lerCopia('plans_todos');
+      const recentes = new Set(plans.map(p => p.id));
+      const antigos = ((copia && copia.valor) || []).filter(p => !recentes.has(p.id));
+      if (!antigos.length) { showToast(t('planos_antigos_sem_rede')); return false; }
+      plans = plans.concat(antigos.map(dbPlanToLocal));
+    }
+    if (!state.currentUser) return false;
+    renderAll();
+    return true;
+  })().finally(() => { aLerAntigos = null; });
+  return aLerAntigos;
+}
+
+// Datas dos planos de pintura de sempre (poucos KB), só para a lista de semanas
+// continuar completa
+async function lerSemanasPintura() {
+  try {
+    const r = await sbFetch('/plans?select=data&tipo=eq.pintura&order=data.desc');
+    semanasPintura = [...new Set((r || []).map(x => x.data).filter(Boolean))];
+    populateWeekSelect('pintura');
+  } catch (e) { /* ficam as semanas dos planos carregados */ }
 }
 
 // Planos com tudo separado que ficaram "em_separacao" na base de dados (a
@@ -4040,20 +4108,21 @@ function subscribeRealtime() {
   }, 5000);
 }
 
+// Tudo o que os ecrãs mostram dos planos (nome, data, hora, observação,
+// quantidade pedida...): antes só contavam o estado e as quantidades feitas, e
+// uma hora corrigida ficava com o valor antigo no tablet. O PDF fica de fora.
+function assinaturaEcra() {
+  return JSON.stringify(plans, (k, v) => k === 'pdfBase64' ? undefined : v);
+}
+
 // Uma leitura dos planos: redesenha só se alguma coisa mudou. Corre a cada 5 s
 // e também quando o browser avisa que a rede voltou.
 async function atualizarPlanosDoServidor() {
     try {
-      const oldPlans = JSON.stringify(plans.map(p => ({
-        id: p.id, status: p.status,
-        items: p.items.map(i => ({ id: i.id, qtySeparada: i.qtySeparada, qtyEntregue: i.qtyEntregue, separado: i.separado, entregue: i.entregue, obs: i.obsAdmin, origem: i.origem, prod: i.prodFeitas, it: i.intouchQtd }))
-      })));
+      const oldPlans = assinaturaEcra();
       if (!(await lerAlteracoes())) await loadPlans();
       verificarNovidades();
-      const newPlans = JSON.stringify(plans.map(p => ({
-        id: p.id, status: p.status,
-        items: p.items.map(i => ({ id: i.id, qtySeparada: i.qtySeparada, qtyEntregue: i.qtyEntregue, separado: i.separado, entregue: i.entregue, obs: i.obsAdmin, origem: i.origem, prod: i.prodFeitas, it: i.intouchQtd }))
-      })));
+      const newPlans = assinaturaEcra();
       if (oldPlans !== newPlans) {
         renderAll();
         updateBadges();
@@ -4197,6 +4266,7 @@ function doLogout() {
   // tinha um limite maior que os 8 s do arranque e o ciclo não chegava a nascer)
   plans = [];
   planosCrus = null;
+  antigosPedidos = false;
   // closeDetail primeiro (usa currentUser); só depois anular
   if (state.openPlanId) {
     state.openPlanId = null;
@@ -4253,6 +4323,7 @@ async function showApp() {
   loadStockLocations().then(() => { if (stockIndex) renderAll(); });
   loadStockSap().then(() => { if (sapIndex) renderAll(); });
   carregarEntregasHoje();
+  lerSemanasPintura();
 
   loadingEl.classList.remove('visible');
   document.getElementById('screen-login').classList.remove('active');
@@ -4346,6 +4417,7 @@ function populateWeekSelect(tipo) {
   plans.filter(p => p.tipo === tipo).forEach(p => {
     if (p.data) weeks.add(getISOWeek(new Date(p.data)));
   });
+  if (tipo === 'pintura') semanasPintura.forEach(d => weeks.add(getISOWeek(localDateStr(d))));
   const sorted = [...weeks].sort().reverse(); // mais recente primeiro
   const prev = sel.value;
   sel.innerHTML = sorted.map(w =>
@@ -4361,6 +4433,7 @@ function setWeekFilter(tipo, val) {
   state.dateFilters[tipo] = val;
   renderList(tipo);
   updateBadges();
+  if (getMondayOfISOWeek(val) < planosDesde()) carregarPlanosAntigos();
 }
 
 function setCargaFilter(val, btn) {
@@ -4370,6 +4443,7 @@ function setCargaFilter(val, btn) {
   document.getElementById('carga-search-bar').style.display = val === 'todos' ? 'flex' : 'none';
   renderList('carga');
   updateBadges();
+  if (val === 'todos') carregarPlanosAntigos();
 }
 
 function applyCargaSearch() {
@@ -5875,7 +5949,10 @@ async function confirmQty() {
     openQtyModal(planId, itemId, action);
     return;
   }
-  const qty = parseInt(document.getElementById('qty-input').value) || 0;
+  // Campo vazio não é zero: quem apagou para escrever e confirmou sem querer
+  // punha a linha a 0
+  const qty = parseInt(document.getElementById('qty-input').value, 10);
+  if (!(qty >= 0)) { showToast(t('toast_indique_qtd')); document.getElementById('qty-input').focus(); return; }
   const sepAntes = base.qty_separada;
   const entrAntes = base.qty_entregue;
   const u = state.currentUser;
@@ -6302,6 +6379,7 @@ async function abrirDesenhos(ov, ref, model, of) {
   try {
     // Pela OV sozinha (pesquisa do cabeçalho): os modelos das linhas dessa OV
     const cods = [ref, model];
+    if (!ref && !model && ov) await carregarPlanosAntigos();
     if (!ref && !model && ov) plans.forEach(p => (p.items || []).forEach(i => {
       if (String(i.ov || '').replace(/\D/g, '') === ov) cods.push(i.ref, i.model);
     }));
@@ -6331,6 +6409,9 @@ async function abrirEntregasPintura() {
   document.getElementById('entregas-ov').value = '';
   desenharFaltaIntouch();
   openModal('modal-entregas');
+  // As entregas e a pesquisa por OV são de sempre: precisam dos planos antigos
+  await carregarPlanosAntigos();
+  desenharFaltaIntouch();
   await carregarEntregas();
 }
 
@@ -6736,13 +6817,27 @@ async function confirmUndo() {
 // =====================================================
 // ADMIN ACTIONS
 // =====================================================
+// Grava primeiro e só depois muda o ecrã e diz que ficou gravado. Sem rede (ou
+// se a rede não responder) avisa, e o que se escreveu continua na janela.
+async function gravarPlano(planId, campos) {
+  try {
+    await comLimiteDeTempo(sbFetch(`/plans?id=eq.${planId}`, { method: 'PATCH', body: campos }), 15000);
+    return plans.find(p => p.id === planId) || null;   // uma leitura pode ter trocado o objeto entretanto
+  } catch (e) {
+    // TypeError = o pedido nem chegou ao servidor (o browser diz "Failed to fetch")
+    const msg = e.message === 'timeout' || e instanceof TypeError ? t('erro_tempo') : e.message;
+    showToast(msg === t('erro_sem_rede') ? msg : t('toast_plano_nao_gravado', { msg }), 6000);
+    return null;
+  }
+}
+
 async function marcarPronto(planId) {
-  const plan = plans.find(p => p.id === planId);
+  const plan = await gravarPlano(planId, { status: 'pronto' });
+  if (!plan) return;
   plan.status = 'pronto';
-  renderDetail(plan);
+  if (state.openPlanId === planId) renderDetail(plan);
   renderAll();
   showToast(t('toast_plano_marcado_pronto'));
-  await dbUpdatePlan(planId, { status: 'pronto' });
 }
 
 async function deletePlan(planId) {
@@ -6761,16 +6856,17 @@ function openRenamePlanoModal() {
 }
 
 async function saveRenamePlano() {
-  const plan = plans.find(p => p.id === state.openPlanId);
-  if (!plan) return;
+  const planId = state.openPlanId;
+  if (!planId) return;
   const novoNome = document.getElementById('rename-plano-input').value.trim();
   if (!novoNome) { showToast(t('toast_nome_vazio')); return; }
+  const plan = await gravarPlano(planId, { nome: novoNome });
+  if (!plan) return;
   plan.nome = novoNome;
   closeModal('modal-rename-plano');
-  renderDetail(plan);
+  if (state.openPlanId === planId) renderDetail(plan);
   renderAll();
   showToast(t('toast_nome_atualizado'));
-  await dbUpdatePlan(plan.id, { nome: novoNome });
 }
 
 function openObservacaoModal(planId) {
@@ -6783,14 +6879,13 @@ function openObservacaoModal(planId) {
 
 async function saveObservacao() {
   const planId = state.observacaoPlanId;
-  const plan = plans.find(p => p.id === planId);
-  if (!plan) return;
   const texto = document.getElementById('obs-textarea').value.trim();
+  const plan = await gravarPlano(planId, { observacao: texto || null });
+  if (!plan) return;
   plan.observacao = texto || null;
   closeModal('modal-observacao');
-  renderDetail(plan);
+  if (state.openPlanId === planId) renderDetail(plan);
   showToast(t('toast_observacao_guardada'));
-  await dbUpdatePlan(planId, { observacao: plan.observacao });
 }
 
 // =====================================================
@@ -6817,7 +6912,19 @@ function handlePlanFileUpload(event) {
   reader.readAsDataURL(file);
 }
 
+// "+ Linhas" usa a mesma janela com os campos do plano escondidos e o botão a
+// acrescentar linhas; fechada com ✕, ficava assim para o "+ Novo" seguinte
+function reporModalNovoPlano() {
+  document.getElementById('np-nome').parentElement.style.display = '';
+  document.getElementById('np-data').closest('.form-row').style.display = '';
+  document.getElementById('np-grupo').parentElement.style.display = '';
+  const btn = document.querySelector('#modal-new-plan .btn-confirm');
+  btn.textContent = t('btn_criar_plano');
+  btn.onclick = () => createPlan();
+}
+
 function openNewPlanModal(tipo) {
+  reporModalNovoPlano();
   state.newPlanTipo = tipo;
   state.newPlanItems = [];
   document.getElementById('new-plan-title').textContent =
@@ -7081,12 +7188,7 @@ async function addLinhasPintura(planId, grupo) {
 
   closeModal('modal-new-plan');
   // Restaurar modal ao estado normal
-  document.getElementById('np-nome').parentElement.style.display = '';
-  document.getElementById('np-data').closest('.form-row').style.display = '';
-  document.getElementById('np-grupo').parentElement.style.display = '';
-  const btn = document.querySelector('#modal-new-plan .btn-confirm');
-  btn.textContent = t('btn_criar_plano');
-  btn.onclick = () => createPlan();
+  reporModalNovoPlano();
 
   showToast(t(newItems.length === 1 ? 'toast_linhas_adicionadas_one' : 'toast_linhas_adicionadas_many', { count: newItems.length }));
 
@@ -7512,6 +7614,10 @@ function serrSeg(t, agora) {
   if (t.pausa_desde) pausa += Math.max(0, (fim - new Date(t.pausa_desde).getTime()) / 1000);
   return Math.max(0, Math.round((fim - new Date(t.inicio).getTime()) / 1000 - pausa));
 }
+// Mais de um turno seguido a contar é quase sempre um trabalho que ficou
+// esquecido: ao terminar pede-se o tempo certo em vez de gravar a noite inteira
+const SERR_MAX_SEG = 8 * 3600;
+function serrEsquecido(t) { return serrSeg(t) > SERR_MAX_SEG; }
 function serrRelogio(s) {
   return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
 }
@@ -7729,6 +7835,7 @@ function serrCartaoCurso(t) {
     ${t.obs_linha ? `<div class="serr-obs">💬 Linha: ${escHtml(t.obs_linha)}</div>` : ''}
     <div class="serr-relogio" data-serr-relogio="${t.id}">--:--:--</div>
     <div class="serr-mini">tempo de trabalho${t.pausa_seg ? ` (pausas descontadas: ${serrDuracao(t.pausa_seg)})` : ''}</div>
+    ${serrEsquecido(t) ? '<div class="serr-nota aviso">Está a contar há mais de 8 horas. Se ficou esquecido, toque em Terminar e escreva o tempo certo.</div>' : ''}
     ${serrBotaoDesenho(t.ov, t.modelo, true, t.of)}
     <div class="serr-acoes">
       <button class="serr-btn serr-b-warn" onclick="serrPausar(${t.id})">⏸ Pausa</button>
@@ -8087,6 +8194,16 @@ function serrRenderTerminar() {
   const linha = !!t.idrejeicao;
   const qAtual = document.getElementById('serr-fim-qtd') ? document.getElementById('serr-fim-qtd').value : t.qtd_prevista;
   const obsAtual = document.getElementById('serr-fim-obs') ? document.getElementById('serr-fim-obs').value : (t.observacoes || '');
+  const val = id => { const el = document.getElementById(id); return el ? escHtml(el.value) : ''; };
+  const hAtual = f.esquecido ? val('serr-fim-h') : '', mAtual = f.esquecido ? val('serr-fim-m') : '';
+  f.esquecido = serrEsquecido(t);
+  const tempoHtml = f.esquecido
+    ? `<div class="serr-nota aviso">⏱ O relógio esteve a contar ${serrDuracao(serrSeg(t))} (desde ${serrDdMm(t.inicio)} às ${serrHora(t.inicio)}). Quanto tempo trabalhou mesmo?</div>
+      <div class="serr-up" style="margin-top:8px">
+        <label class="serr-sub">Horas<input class="serr-input" id="serr-fim-h" type="number" inputmode="numeric" min="0" value="${hAtual}"></label>
+        <label class="serr-sub">Minutos<input class="serr-input" id="serr-fim-m" type="number" inputmode="numeric" min="0" max="59" value="${mAtual}"></label>
+      </div>`
+    : `<div class="serr-nota">⏱ Tempo: <b data-serr-relogio="${t.id}" data-serr-modo="curto"></b> (das ${serrHora(t.inicio)} até agora${t.pausa_seg || t.pausa_desde ? ', sem as pausas' : ''})</div>`;
   const amass = t.trabalho === 'Amassada' ? `
     <div class="serr-lbl">Zona da amassadela</div>${serrChipsHtml(SERR_ZONAS, f.zona, 'serrFimZona')}
     <div class="serr-lbl">Momento</div>${serrChipsHtml(SERR_MOMENTOS, f.momento, 'serrFimMomento')}` : '';
@@ -8096,7 +8213,7 @@ function serrRenderTerminar() {
     <div class="serr-lbl">Quantas ficaram feitas?</div>
     ${serrStepHtml('serr-fim-qtd', qAtual, linha ? t.qtd_prevista : 0)}
     <div class="serr-mini" id="serr-fim-resto"></div>
-    <div class="serr-nota">⏱ Tempo: <b data-serr-relogio="${t.id}" data-serr-modo="curto"></b> (das ${serrHora(t.inicio)} até agora${t.pausa_seg || t.pausa_desde ? ', sem as pausas' : ''})</div>
+    ${tempoHtml}
     ${amass}
     <div class="serr-lbl">Observações (opcional)</div>
     <input class="serr-input" id="serr-fim-obs" value="${escHtml(obsAtual)}" placeholder="ex.: soldar também a terra">
@@ -8118,11 +8235,19 @@ async function serrConfirmarTerminar() {
   let qtd = parseInt(document.getElementById('serr-fim-qtd').value, 10) || 0;
   if (t.idrejeicao) qtd = Math.min(qtd, t.qtd_prevista);
   if (qtd < 1) { showToast('Indique quantas ficaram feitas (ou anule o trabalho).'); return; }
+  let tempoCerto = null;
+  if (f.esquecido || serrEsquecido(t)) {
+    const hEl = document.getElementById('serr-fim-h');
+    if (!hEl) { serrRenderTerminar(); return; }   // passou das 8 h com a janela aberta: pede o tempo
+    tempoCerto = (parseInt(hEl.value, 10) || 0) * 3600 + (parseInt(document.getElementById('serr-fim-m').value, 10) || 0) * 60;
+    if (tempoCerto < 60) { showToast('Escreva quanto tempo trabalhou.'); return; }
+    if (tempoCerto > serrSeg(t)) { showToast('O tempo não pode ser maior do que o que o relógio contou.'); return; }
+  }
   const btn = document.getElementById('serr-fim-ok');
   btn.disabled = true;
   const fim = new Date();
   const pausa = (t.pausa_seg || 0) + (t.pausa_desde ? Math.max(0, Math.round((fim - new Date(t.pausa_desde)) / 1000)) : 0);
-  const tempo = Math.max(0, Math.round((fim - new Date(t.inicio)) / 1000) - pausa);
+  const tempo = tempoCerto != null ? tempoCerto : Math.max(0, Math.round((fim - new Date(t.inicio)) / 1000) - pausa);
   try {
     await serrPatch(t.id, {
       estado: 'concluido', fim: fim.toISOString(), quantidade: qtd, tempo_seg: tempo, pausa_seg: pausa, pausa_desde: null,
