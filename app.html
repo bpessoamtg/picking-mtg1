@@ -1506,6 +1506,21 @@ button.btn-desenho { font-family: inherit; cursor: pointer; line-height: 1.4; }
   padding: 10px 16px; text-align: center;
 }
 body.com-aviso-offline { padding-bottom: 56px; }
+/* Há mais de 2 min sem conseguir ler os planos: o que está no ecrã pode ser velho */
+.aviso-parado { background: #fee2e2; color: #991b1b; border-bottom: 2px solid #ef4444; font-size: 13.5px; font-weight: 700; line-height: 1.35; padding: 9px 16px; }
+.aviso-parado button { background: none; color: inherit; font: inherit; text-decoration: underline; padding: 4px 6px; cursor: pointer; }
+.hdr-atualizado { margin-left: 8px; white-space: nowrap; }
+/* Pintura: a OV comparada com o pedido no SAP */
+.ov-aviso { margin-top: 6px; font-size: 13px; font-weight: 700; border-radius: 7px; padding: 5px 9px; }
+.ov-aviso.falta { background: #fef3c7; color: #92400e; }
+.ov-aviso.completa { background: #dcfce7; color: #166534; }
+.item-row.row-ovcompleta { background: #f8fafc; border-left-color: #86efac; }
+.item-row.row-ovcompleta .item-model, .item-row.row-ovcompleta .qty-big { color: var(--text-muted); }
+/* PIN próprio */
+#modal-pin { z-index: 5000; }
+.pin-campo { width: 100%; font-size: 26px; letter-spacing: 12px; text-align: center; padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; margin: 4px 0 12px; }
+.pin-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.pin-linha button { border: 1.5px solid var(--border); background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .aviso-offline.pendente { background: #dbeafe; color: #1e3a8a; border-top-color: #3b82f6; }
 .pendente-badge {
   display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 700;
@@ -1742,6 +1757,7 @@ body.com-aviso-offline { padding-bottom: 56px; }
 </div>
 
 <div id="turno-overlay" role="dialog" aria-modal="true"></div>
+<div class="modal-overlay" id="modal-pin"><div class="modal-sheet"><div id="pin-corpo"></div></div></div>
 
 <!-- =====================================================
      MAIN APP SCREEN
@@ -1771,6 +1787,7 @@ body.com-aviso-offline { padding-bottom: 56px; }
   </div>
 
   <div class="aviso-offline" id="aviso-offline" style="display:none" role="status"></div>
+  <div class="aviso-parado" id="aviso-parado" style="display:none" role="alert"></div>
 
   <!-- Admin group toggle -->
   <div class="group-toggle" id="group-toggle" style="display:none">
@@ -1851,9 +1868,10 @@ body.com-aviso-offline { padding-bottom: 56px; }
 ===================================================== -->
 <div id="screen-serr" class="screen">
   <div class="serr-hdr">
-    <div><b>Serralharia</b><span id="serr-quem">—</span></div>
+    <div><b>Serralharia</b><span id="serr-quem">—</span><span id="serr-atualizado"></span></div>
     <button onclick="doLogout()">Sair</button>
   </div>
+  <div class="aviso-parado" id="serr-parado" style="display:none" role="alert"></div>
   <div id="serr-corpo"></div>
 </div>
 
@@ -2379,6 +2397,30 @@ const I18N = {
     offline_guarda: '📡 Sem rede — o que separares fica guardado no tablet e é gravado quando a rede voltar',
     offline_pendentes: '📡 Sem rede — {n} por gravar, guardados no tablet até a rede voltar',
     offline_dados_de: 'dados de {hora}',
+    atualizado_as: '✓ Atualizado às {hora}',
+    parado_aviso: '⚠️ Sem atualizar há {tempo}. Pode haver alterações que não vê.',
+    parado_tentar: 'Tentar agora',
+    parado_falhou: 'Ainda sem ligação. Volta a tentar sozinho.',
+    secao_ov_completa: 'OV já completa ({n})',
+    ov_completa: '✓ OV completa: já foram entregues {e} de {p}',
+    ov_faltam: '⚠️ Só faltam {n} nesta OV: pede {p}, já foram entregues {e}',
+    ov_falta_1: '⚠️ Só falta 1 nesta OV: pede {p}, já foram entregues {e}',
+    pin_criar_titulo: '{nome}: crie o seu PIN',
+    pin_criar_texto: 'A partir de agora cada pessoa tem um PIN só seu, de 4 números. O antigo deixa de servir.',
+    pin_criar_partilhado: 'Este perfil é usado por mais do que uma pessoa: combinem o PIN.',
+    pin_novo: 'PIN novo (4 números)',
+    pin_repetir: 'Escreva-o outra vez',
+    pin_guardar: 'Guardar e entrar',
+    pin_cancelar: 'Cancelar',
+    pin_erro_4: 'O PIN tem de ter 4 números.',
+    pin_erro_igual: 'Os dois não são iguais.',
+    pin_erro_antigo: 'Escolha um diferente do antigo.',
+    pin_erro_fraco: 'Demasiado fácil de adivinhar. Escolha outro.',
+    pin_erro_recusado: 'Este perfil já tem PIN. Se não o sabe, fale com o Bruno ou o Pedro.',
+    pin_erro_rede: 'Sem ligação: não foi possível confirmar o PIN. Tente outra vez.',
+    pin_bloqueado: 'Demasiadas tentativas erradas. Espere 5 minutos ou fale com o Bruno ou o Pedro.',
+    pin_sem: 'Este perfil está sem PIN. Peça ao Bruno ou ao Pedro para o repor.',
+    pin_entrar_de_novo: 'Entre com o seu PIN. Se ainda não criou o novo, use o antigo.',
     a_gravar: '⏳ {n} por gravar — a tentar enviar…',
     toast_guardado_offline: '{qty} un. guardadas no tablet — gravam quando a rede voltar',
     baixa_sem_rede: '📡 Sem rede — o stock mostrado é de {hora}. Se a cesta não bater certo, escreve o que lá ficou: a baixa é gravada quando a rede voltar.',
@@ -2753,6 +2795,30 @@ const I18N = {
     offline_guarda: '📡 No network — what you pick is kept on the tablet and saved when the network is back',
     offline_pendentes: '📡 No network — {n} waiting, kept on the tablet until the network is back',
     offline_dados_de: 'data from {hora}',
+    atualizado_as: '✓ Updated at {hora}',
+    parado_aviso: '⚠️ Not updated for {tempo}. There may be changes you cannot see.',
+    parado_tentar: 'Try now',
+    parado_falhou: 'Still no connection. It keeps trying by itself.',
+    secao_ov_completa: 'Order already complete ({n})',
+    ov_completa: '✓ Order complete: {e} of {p} already delivered',
+    ov_faltam: '⚠️ Only {n} left in this order: it asks for {p}, {e} already delivered',
+    ov_falta_1: '⚠️ Only 1 left in this order: it asks for {p}, {e} already delivered',
+    pin_criar_titulo: '{nome}: create your PIN',
+    pin_criar_texto: 'From now on each person has their own 4-digit PIN. The old one stops working.',
+    pin_criar_partilhado: 'More than one person uses this profile: agree on the PIN together.',
+    pin_novo: 'New PIN (4 digits)',
+    pin_repetir: 'Type it again',
+    pin_guardar: 'Save and log in',
+    pin_cancelar: 'Cancel',
+    pin_erro_4: 'The PIN must have 4 digits.',
+    pin_erro_igual: 'The two are not the same.',
+    pin_erro_antigo: 'Choose one different from the old PIN.',
+    pin_erro_fraco: 'Too easy to guess. Choose another.',
+    pin_erro_recusado: 'This profile already has a PIN. If you do not know it, talk to Bruno or Pedro.',
+    pin_erro_rede: 'No connection: the PIN could not be checked. Try again.',
+    pin_bloqueado: 'Too many wrong attempts. Wait 5 minutes or talk to Bruno or Pedro.',
+    pin_sem: 'This profile has no PIN. Ask Bruno or Pedro to reset it.',
+    pin_entrar_de_novo: 'Log in with your PIN. If you have not created the new one yet, use the old one.',
     a_gravar: '⏳ {n} waiting — trying to send…',
     toast_guardado_offline: '{qty} pcs kept on the tablet — saved when the network is back',
     baixa_sem_rede: '📡 No network — the stock shown is from {hora}. If the basket does not match, type what is left in it: the removal is saved when the network is back.',
@@ -3374,6 +3440,51 @@ function atualizarAvisoOffline() {
   document.body.classList.toggle('com-aviso-offline', mostrar);
 }
 
+// Hora da última leitura no topo; passados 2 min sem conseguir ler, faixa
+// vermelha (2026-12-22): um ecrã parado parecia igual a um atualizado.
+const PARADO_MS = 2 * 60 * 1000;
+let visivelDesde = Date.now();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) visivelDesde = Date.now(); });
+function tempoParado(ms) {
+  const m = Math.floor(ms / 60000);
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60);
+  return h < 48 ? h + ' h' : Math.floor(h / 24) + (state.lang === 'en' ? ' days' : ' dias');
+}
+function atualizarHoraLeitura() {
+  const u = state.currentUser;
+  const serralheiro = !!u && u.role === 'serralheiro';
+  const de = !u ? null : serralheiro ? (serr.lido ? serr.lido.getTime() : null) : state.dadosDe;
+  const hora = document.getElementById(serralheiro ? 'serr-atualizado' : 'hdr-atualizado');
+  if (hora) {
+    const txt = de ? t('atualizado_as', { hora: new Date(de).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) }) : '';
+    if (hora.textContent !== txt) hora.textContent = txt;
+  }
+  // Um tablet que acabou de acordar tem 20 s para ler antes de se queixar
+  const parado = !!de && !document.hidden && Date.now() - de > PARADO_MS && Date.now() - visivelDesde > 20000;
+  [['aviso-parado', !serralheiro], ['serr-parado', serralheiro]].forEach(([id, meu]) => {
+    const el = document.getElementById(id);
+    const mostrar = parado && meu;
+    el.style.display = mostrar ? '' : 'none';
+    if (hora && meu) hora.style.display = mostrar ? 'none' : '';
+    if (!mostrar) return;
+    const html = `${escHtml(t('parado_aviso', { tempo: tempoParado(Date.now() - de) }))} <button onclick="tentarLerAgora(this)">${escHtml(t('parado_tentar'))}</button>`;
+    if (el.dataset.txt !== html) { el.dataset.txt = html; el.innerHTML = html; }
+  });
+}
+async function tentarLerAgora(btn) {
+  const u = state.currentUser;
+  if (!u) return;
+  btn.disabled = true;
+  if (u.role === 'serralheiro') { await serrCarregar(); serrRender(); }
+  else await atualizarPlanosDoServidor();
+  btn.disabled = false;
+  atualizarHoraLeitura();
+  const de = u.role === 'serralheiro' ? (serr.lido ? serr.lido.getTime() : 0) : (state.dadosDe || 0);
+  if (Date.now() - de > PARADO_MS) showToast(t('parado_falhou'));
+}
+setInterval(atualizarHoraLeitura, 5000);
+
 window.addEventListener('offline', () => definirLigacao(false));
 // O browser diz que voltou: confirma-se logo com o servidor em vez de esperar
 // pelo próximo ciclo de 5 s
@@ -3498,6 +3609,7 @@ async function lerAlteracoes() {
   alteracoesDesde = r.agora;
   state.dadosDe = Date.now();
   definirLigacao(true);
+  atualizarHoraLeitura();
   if (!r.planos.length && !r.linhas.length) return true;
   const porId = new Map(planosCrus.map(p => [p.id, p]));
   for (const p of r.planos) {
@@ -4103,6 +4215,7 @@ function subscribeRealtime() {
     if (++tick % 6 === 0) {
       refrescarStock();
       if (state.activeTab === 'dashboard') carregarEntregasHoje();
+      lerPinturaOv();
     }
     await atualizarPlanosDoServidor();
   }, 5000);
@@ -4158,8 +4271,7 @@ function setDot(online) {
 // =====================================================
 // Quem entrou fica lembrado neste aparelho até carregar em "Sair": saltar para a
 // app do parque e voltar não pode obrigar a meter o PIN outra vez. Guarda-se só o
-// utilizador, nunca o PIN -- e os PINs já estão no código da página, por isso
-// lembrar o nome não abre nada que hoje não esteja aberto.
+// utilizador e a sessão dada pelo servidor, nunca o PIN.
 const SESSAO_KEY = 'picking_utilizador';
 const PARQUE_URL = 'https://bpessoamtg.github.io/acessorios-mtg1/';
 
@@ -4173,23 +4285,197 @@ const PARQUE_SESSAO_KEY = 'sb-cpoghfbbawubcmdtmpfj-auth-token';
 const PARQUE_HANDOFF_KEY = 'parque_sessao_do_picking';
 let parqueSessaoPendente = null;
 
-function doLogin() {
-  const user = document.getElementById('login-user').value.trim();
-  let pin    = document.getElementById('login-pin').value.trim();
-  const err  = document.getElementById('login-error');
+// PIN próprio (2026-12-22): cada pessoa cria o seu, de 4 números, e quem o
+// confere é o servidor (sql/pintura_ov_e_login.sql). Os PIN antigos, os que
+// estão no código da página, só servem para entrar uma última vez e criar o
+// novo. O PIN dos administradores abre também os perfis dos operadores. A
+// sessão segue em cada pedido, para se poderem fechar os dados a quem não entrou.
+const TOKEN_KEY = 'picking_sessao';
+const APARELHO_KEY = 'picking_aparelho';
+const LOGIN_NOVO_KEY = 'picking_login_novo';   // o servidor deste projeto já confere os PIN
+function lerLocal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function porLocal(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function esteAparelho() {
+  let id = lerLocal(APARELHO_KEY);
+  if (!id) { id = novoUUID(); porLocal(APARELHO_KEY, id); }
+  return id;
+}
+function definirSessao(token) {
+  porLocal(TOKEN_KEY, token || null);
+  if (token) SB_HDR['x-sessao'] = token; else delete SB_HDR['x-sessao'];
+}
+{ const guardada = lerLocal(TOKEN_KEY); if (guardada) SB_HDR['x-sessao'] = guardada; }
 
-  const found = USERS[user];
-  // O GP só consulta: entra também sem PIN (o 0000 serve para o parque)
-  if (found && found.role === 'viewer' && pin === '') pin = found.pin;
-  if (!found || found.pin !== pin) {
-    err.style.display = 'block';
-    return;
+// 'sem_servidor' = as funções ainda não estão na base de dados; 'rede' = não respondeu
+async function rpcLogin(fn, corpo, headers) {
+  try {
+    const res = await comLimiteDeTempo(fetch(SB_API + '/rpc/' + fn, {
+      method: 'POST', headers: { ...SB_HDR, ...headers }, body: JSON.stringify(corpo || {}) }), 10000);
+    if (res.status === 404) return { estado: 'sem_servidor' };
+    if (!res.ok) return { estado: 'rede' };
+    const txt = await comLimiteDeTempo(res.text(), 10000);
+    porLocal(LOGIN_NOVO_KEY, '1');
+    return (txt && JSON.parse(txt)) || {};
+  } catch (e) { return { estado: 'rede' }; }
+}
+
+// Confere o PIN e, se for a primeira vez, pede para criar o novo. Devolve
+// { estado: 'ok', token } ou { estado: <motivo> }
+async function autenticar(user, pin) {
+  const u = USERS[user];
+  if (!u) return { estado: 'errado' };
+  const antigo = u.pin === pin;
+  const livre = u.role === 'viewer' && (pin === '' || antigo);   // a consulta entra sem PIN enquanto não lhe puserem um
+  const r = await rpcLogin('picking_entrar', { p_utilizador: user, p_pin: livre ? '' : pin, p_aparelho: esteAparelho() });
+  if (r.estado === 'sem_servidor' || (r.estado === 'rede' && !lerLocal(LOGIN_NOVO_KEY))) {
+    return { estado: antigo || livre ? 'ok' : 'errado' };
   }
-  err.style.display = 'none';
-  try { localStorage.setItem(SESSAO_KEY, user); } catch (e) { /* sem memória: pede o PIN da próxima vez */ }
+  if (r.estado !== 'criar') return r;
+  if (!r.reposto && !antigo) return { estado: 'errado' };
+  return pedirPinNovo(user);
+}
+
+const ERRO_PIN = { rede: 'pin_erro_rede', bloqueado: 'pin_bloqueado', sem_pin: 'pin_sem' };
+function textoErroPin(r) { return t(ERRO_PIN[r.estado] || 'login_error'); }
+
+// Janela com o PIN novo duas vezes. gravar(pin) devolve a resposta do servidor;
+// a janela só fecha quando fica gravado ou se cancela.
+function janelaPin({ titulo, texto, botao, antigo, gravar }) {
+  return new Promise(resolve => {
+    const corpo = document.getElementById('pin-corpo');
+    corpo.innerHTML = `<div class="modal-title">${escHtml(titulo)}</div>
+      <p style="font-size:14px;color:var(--text-muted);margin:8px 0 14px">${escHtml(texto)}</p>
+      <label for="pin-1">${escHtml(t('pin_novo'))}</label>
+      <input class="pin-campo" id="pin-1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
+      <label for="pin-2">${escHtml(t('pin_repetir'))}</label>
+      <input class="pin-campo" id="pin-2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
+      <div class="login-error" id="pin-erro" role="alert"></div>
+      <button class="btn-login" id="pin-ok">${escHtml(botao)}</button>
+      <button class="btn-secondary" id="pin-nao" style="width:100%;margin-top:8px;padding:12px">${escHtml(t('pin_cancelar'))}</button>`;
+    const p1 = document.getElementById('pin-1'), p2 = document.getElementById('pin-2');
+    const erro = document.getElementById('pin-erro'), ok = document.getElementById('pin-ok');
+    const fim = r => { closeModal('modal-pin'); corpo.innerHTML = ''; resolve(r); };
+    const falha = (k, campo) => { erro.textContent = t(k); erro.style.display = 'block'; ok.disabled = false; if (campo) { campo.value = ''; campo.focus(); } };
+    [p1, p2].forEach(c => c.addEventListener('input', () => { c.value = c.value.replace(/\D/g, ''); erro.style.display = 'none'; }));
+    p1.addEventListener('keydown', e => { if (e.key === 'Enter') p2.focus(); });
+    p2.addEventListener('keydown', e => { if (e.key === 'Enter') ok.click(); });
+    document.getElementById('pin-nao').onclick = () => fim({ estado: 'cancelado' });
+    ok.onclick = async () => {
+      const novo = p1.value;
+      if (!/^\d{4}$/.test(novo)) return falha('pin_erro_4', p1);
+      if (novo !== p2.value) return falha('pin_erro_igual', p2);
+      if (antigo && novo === antigo) { p2.value = ''; return falha('pin_erro_antigo', p1); }
+      ok.disabled = true;
+      const r = await gravar(novo);
+      if (r.estado === 'ok') return fim(r);
+      if (r.estado === 'fraco') { p2.value = ''; return falha('pin_erro_fraco', p1); }
+      falha(r.estado === 'recusado' ? 'pin_erro_recusado' : 'pin_erro_rede');
+    };
+    openModal('modal-pin');
+    setTimeout(() => p1.focus(), 50);
+  });
+}
+async function pedirPinNovo(user) {
+  const u = USERS[user], lang = state.lang;
+  state.lang = u.lang || 'pt';
+  try {
+    return await janelaPin({
+      titulo: t('pin_criar_titulo', { nome: u.name }),
+      texto: t('pin_criar_texto') + (/\//.test(u.name) ? ' ' + t('pin_criar_partilhado') : ''),
+      botao: t('pin_guardar'), antigo: u.pin,
+      gravar: pin => rpcLogin('picking_criar_pin', { p_utilizador: user, p_pin: pin, p_aparelho: esteAparelho() }),
+    });
+  } finally { state.lang = lang; }
+}
+
+let aEntrar = false;
+async function doLogin() {
+  if (aEntrar) return;
+  const user = document.getElementById('login-user').value.trim();
+  const pin  = document.getElementById('login-pin').value.trim();
+  const err  = document.getElementById('login-error');
+  const btn  = document.querySelector('#screen-login .btn-login');
+  aEntrar = true; btn.disabled = true; err.style.display = 'none';
+  try {
+    const r = await autenticar(user, pin);
+    if (r.estado === 'cancelado') return;
+    if (r.estado !== 'ok') { err.textContent = textoErroPin(r); err.style.display = 'block'; return; }
+    concluirEntrada(user, r.token, pin);
+  } finally { aEntrar = false; btn.disabled = false; }
+}
+function concluirEntrada(user, token, pin) {
+  definirSessao(token);
+  porLocal(SESSAO_KEY, user);
+  document.getElementById('login-pin').value = '';
   marcarTurno();
-  parqueSessaoPendente = abrirSessaoNoParque(user, pin);
+  // Com sessão, o parque confere-a em vez do PIN: serve também quando foi um
+  // administrador a entrar no perfil
+  parqueSessaoPendente = abrirSessaoNoParque(user, token ? 'sessao:' + token : (pin || USERS[user].pin));
   entrarComo(user);
+}
+
+// Ao abrir a app com alguém já lembrado neste aparelho: confirma com o servidor
+// que a sessão ainda vale. Quem nunca criou o PIN novo, ou a quem ele foi
+// reposto, volta ao ecrã de entrada. Sem rede, ou com gravações por enviar, não
+// se tira ninguém.
+async function confirmarSessao(user) {
+  const r = await rpcLogin('picking_quem');
+  if (r.estado || r.utilizador === user) return;
+  await carregarFila();
+  if (!state.currentUser || state.currentUser.username !== user || fila.length) return;
+  let novo = {};
+  if (USERS[user].role === 'viewer') {
+    novo = await rpcLogin('picking_entrar', { p_utilizador: user, p_pin: '', p_aparelho: esteAparelho() });
+  } else if (utilizadorDoParque() === user) {
+    try {
+      const s = JSON.parse(localStorage.getItem(PARQUE_SESSAO_KEY));
+      const jwt = s.access_token || s.currentSession.access_token;
+      novo = await rpcLogin('picking_entrar_parque', { p_aparelho: esteAparelho() }, { Authorization: 'Bearer ' + jwt });
+    } catch (e) { novo = {}; }
+  }
+  if (!state.currentUser || state.currentUser.username !== user) return;
+  if (novo.estado === 'ok' && novo.token) { definirSessao(novo.token); return; }
+  if (novo.estado === 'rede') return;
+  doLogout();
+  document.getElementById('login-user').value = user;
+  const err = document.getElementById('login-error');
+  err.textContent = t('pin_entrar_de_novo'); err.style.display = 'block';
+}
+
+// ---------- PIN de acesso (admin, no Dashboard) ----------
+let pinsEstado = null;
+async function lerPinsEstado() {
+  if (!state.currentUser || state.currentUser.role !== 'admin') return;
+  const r = await rpcLogin('picking_pins_estado');
+  pinsEstado = Array.isArray(r) ? r : null;
+  renderDashboard();
+}
+function pinsHtml() {
+  if (!pinsEstado) return '';
+  const eu = state.currentUser.username;
+  return `<div class="dash-section"><div class="dash-section-title">🔑 PIN de acesso</div>
+    <div class="dash-list-card" style="padding:14px">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Cada um cria o seu na próxima entrada. O PIN do Bruno e o do Pedro abrem também os perfis dos operadores.</div>
+    ${pinsEstado.filter(p => USERS[p.utilizador]).map(p => {
+      const consulta = p.papel === 'consulta';
+      const txt = p.tem_pin ? 'PIN criado em ' + serrDdMm(p.criado_em) : consulta ? 'entra sem PIN'
+        : p.criar_ate && new Date(p.criar_ate) > new Date() ? 'ainda não criou' : 'sem PIN: carregue em Repor';
+      const botoes = consulta
+        ? `<button onclick="definirPinConsulta('${escHtml(p.utilizador)}')">${p.tem_pin ? 'Mudar PIN' : 'Pôr PIN'}</button>`
+        : p.utilizador !== eu && (p.tem_pin || !(new Date(p.criar_ate) > new Date())) ? `<button onclick="reporPin('${escHtml(p.utilizador)}')">Repor PIN</button>` : '';
+      return `<div class="pin-linha"><div><b>${escHtml(USERS[p.utilizador].name)}</b>${USERS[p.utilizador].group ? ' <span style="color:var(--text-muted)">(' + (USERS[p.utilizador].group === 'colunas' ? 'colunas' : 'acessórios') + ')</span>' : ''}<div style="font-size:12.5px;color:${p.tem_pin ? 'var(--success)' : 'var(--text-muted)'}">${txt}</div></div>${botoes}</div>`;
+    }).join('')}</div></div>`;
+}
+async function reporPin(user) {
+  if (!confirm(`Repor o PIN de ${USERS[user].name}?\nSai da app em todos os aparelhos e cria um PIN novo quando voltar a entrar (tem 3 dias).`)) return;
+  const r = await rpcLogin('picking_repor_pin', { p_utilizador: user });
+  showToast(r.estado ? 'Não ficou reposto. Tente outra vez.' : `PIN de ${USERS[user].name} reposto.`);
+  lerPinsEstado();
+}
+async function definirPinConsulta(user) {
+  const r = await janelaPin({ titulo: 'PIN do perfil ' + USERS[user].name, texto: 'É usado por várias pessoas: diga-lhes o PIN que escolher. Quem está dentro volta a ter de entrar.',
+    botao: 'Guardar', antigo: USERS[user].pin, gravar: pin => rpcLogin('picking_definir_pin_consulta', { p_utilizador: user, p_pin: pin }) });
+  if (r.estado === 'ok') { showToast('PIN guardado.'); lerPinsEstado(); }
 }
 
 // O PIN só existe neste momento (não se guarda), por isso é agora que se abre
@@ -4260,6 +4546,9 @@ function doLogout() {
     localStorage.removeItem(PARQUE_HANDOFF_KEY);
     localStorage.removeItem(SESSAO_KEY);
   } catch (e) {}
+  if (SB_HDR['x-sessao']) rpcLogin('picking_sair');   // o pedido leva ainda a sessão que se está a fechar
+  definirSessao(null);
+  pinsEstado = null;
   parqueSessaoPendente = null;
   if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
   // O próximo a entrar lê tudo de novo (com 'plans' cheio, a primeira leitura
@@ -4267,6 +4556,8 @@ function doLogout() {
   plans = [];
   planosCrus = null;
   antigosPedidos = false;
+  state.dadosDe = null;
+  document.getElementById('app-loading').classList.remove('visible');
   // closeDetail primeiro (usa currentUser); só depois anular
   if (state.openPlanId) {
     state.openPlanId = null;
@@ -4298,6 +4589,7 @@ document.getElementById('login-user').addEventListener('change', () => {
 // =====================================================
 async function showApp() {
   // Show loading
+  const quem = state.currentUser;
   const loadingEl = document.getElementById('app-loading');
   const loadingMsg = document.getElementById('loading-msg');
   loadingEl.classList.add('visible');
@@ -4315,6 +4607,8 @@ async function showApp() {
       ? t('toast_ligacao_lenta')
       : t('toast_erro_supabase', { msg: e.message }));
   }
+  // Saiu (ou entrou outra pessoa) enquanto se lia: este arranque já não conta
+  if (state.currentUser !== quem) return;
   // Sempre, mesmo que a primeira leitura tenha falhado ou demorado: é o ciclo
   // de 5 s que a volta a tentar (sem ele o ecrã ficava parado o turno todo)
   subscribeRealtime();
@@ -4324,6 +4618,7 @@ async function showApp() {
   loadStockSap().then(() => { if (sapIndex) renderAll(); });
   carregarEntregasHoje();
   lerSemanasPintura();
+  lerPinturaOv(true);
 
   loadingEl.classList.remove('visible');
   document.getElementById('screen-login').classList.remove('active');
@@ -4334,7 +4629,9 @@ async function showApp() {
     `<span id="realtime-dot" class="offline"></span>` +
     u.name + (u.role === 'admin' ? t('label_admin_suffix')
       : u.role === 'viewer' ? t('label_consulta_suffix')
-      : ` — ${u.group === 'acessorios' ? t('label_acessorios') : t('label_colunas')}`);
+      : ` — ${u.group === 'acessorios' ? t('label_acessorios') : t('label_colunas')}`) +
+    '<span id="hdr-atualizado" class="hdr-atualizado"></span>';
+  atualizarHoraLeitura();
 
   const isAdmin = u.role === 'admin';
   document.getElementById('group-toggle').style.display = veTudo(u) ? 'flex' : 'none';
@@ -4378,7 +4675,7 @@ function switchTab(tab) {
   document.getElementById('tab-dashboard').classList.toggle('active', tab === 'dashboard');
   document.getElementById('tab-serr-btn').classList.toggle('active', tab === 'serr');
   document.getElementById('tab-serr').classList.toggle('active', tab === 'serr');
-  if (tab === 'dashboard') { renderDashboard(); carregarEntregasHoje(); }
+  if (tab === 'dashboard') { renderDashboard(); carregarEntregasHoje(); lerPinsEstado(); }
   if (tab === 'serr') serrAdminAbrir();
 }
 
@@ -4418,7 +4715,9 @@ function populateWeekSelect(tipo) {
     if (p.data) weeks.add(getISOWeek(new Date(p.data)));
   });
   if (tipo === 'pintura') semanasPintura.forEach(d => weeks.add(getISOWeek(localDateStr(d))));
-  const sorted = [...weeks].sort().reverse(); // mais recente primeiro
+  // Mais recente primeiro, pelo ano e só depois pela semana ("W01_2027" vem depois de "W51_2026")
+  const ordem = w => w.slice(4) + w.slice(1, 3);
+  const sorted = [...weeks].sort((a, b) => ordem(b).localeCompare(ordem(a)));
   const prev = sel.value;
   sel.innerHTML = sorted.map(w =>
     `<option value="${w}">${weekLabel(w)}${w === curWeek ? ' ★' : ''}</option>`
@@ -4549,6 +4848,7 @@ function filterPlansByDate(tipo, filter) {
 // RENDER ALL
 // =====================================================
 function renderAll() {
+  if (!state.currentUser) return;   // leitura que acabou depois de alguém sair
   // O separador "Amanhã" mostra o próximo dia útil, por isso à sexta diz "Segunda"
   const btnAmanha = document.querySelector('#date-filter-carga button[onclick*="amanha"]');
   if (btnAmanha) btnAmanha.innerHTML = escHtml(rotuloProximoDiaUtil()) + filtroNovoHtml(proximoDiaUtil().iso);
@@ -4845,6 +5145,8 @@ function renderDashboard() {
     </div>`;
   }
 
+  if (u.role === 'admin') html += pinsHtml();
+
   el.innerHTML = html;
 }
 
@@ -4933,17 +5235,61 @@ function planProgress(plan) {
   // Pintura: uma linha só conta como feita com a quantidade pedida entregue
   // (12 separadas e 12 entregues de 26 ainda é uma linha por fazer)
   const done = plan.tipo === 'pintura'
-    ? visibleItems.filter(pinturaFeita).length
+    ? visibleItems.filter(i => pinturaFeita(i) || ovCompleta(i)).length
     : visibleItems.filter(i => i.separado && i.qtySeparada >= i.qtyPedida).length;
   const partial = plan.tipo === 'pintura'
-    ? visibleItems.filter(i => !pinturaFeita(i) && (i.qtySeparada > 0 || i.qtyEntregue > 0)).length
+    ? visibleItems.filter(i => !pinturaFeita(i) && !ovCompleta(i) && (i.qtySeparada > 0 || i.qtyEntregue > 0)).length
     : visibleItems.filter(i => !i.separado && i.qtySeparada > 0).length;
-  const totalUnits = visibleItems.reduce((s, i) => s + i.qtyPedida, 0);
+  const totalUnits = visibleItems.reduce((s, i) => s + (plan.tipo === 'pintura' && ovCompleta(i) ? (i.qtyEntregue || 0) : i.qtyPedida), 0);
   const doneUnits = visibleItems.reduce((s, i) => s + (plan.tipo === 'pintura' ? i.qtyEntregue : i.qtySeparada), 0);
   return { total, done, partial, totalUnits, doneUnits, pct: total ? done / total : 0 };
 }
 
 function pinturaFeita(i) { return (i.qtyEntregue || 0) >= i.qtyPedida; }
+
+// Pintura comparada com a OV (2026-12-22): a mesma peça aparece às vezes em
+// dois planos, e as entregas podem ser em partes (100 + 100 de uma OV de 200).
+// Por isso compara-se o que a OV pede no SAP (copiado às 8h30 e 16h) com tudo o
+// que já foi entregue dela, na app ou no Excel. Só informa: não muda nada nos
+// dados. Sem a tabela na base de dados, ou sem a OV lá, não aparece aviso.
+let pinturaOvIdx = null, pinturaOvEm = 0, pinturaOvTxt = '';
+const chaveOv = (ov, modelo) => String(ov || '').trim().replace(/^0+/, '') + '|' + String(modelo || '').replace(/\s+/g, '').toUpperCase();
+async function lerPinturaOv(ja) {
+  if (!state.currentUser || state.currentUser.role === 'serralheiro' || (!ja && Date.now() - pinturaOvEm < 5 * 60000)) return;
+  pinturaOvEm = Date.now();
+  try {
+    const linhas = [];
+    for (let de = 0; ; de += 1000) {   // o servidor dá no máximo 1000 de cada vez
+      const r = await comLimiteDeTempo(sbFetch(`/pintura_ov?select=ov,modelo,pedido,entregue&order=ov,modelo&limit=1000&offset=${de}`), 15000);
+      linhas.push(...(r || []));
+      if (!r || r.length < 1000) break;
+    }
+    const txt = JSON.stringify(linhas);
+    if (txt === pinturaOvTxt || !state.currentUser) return;
+    pinturaOvTxt = txt;
+    pinturaOvIdx = new Map(linhas.map(l => [chaveOv(l.ov, l.modelo), { p: Number(l.pedido), e: Number(l.entregue) }]));
+    renderAll();
+    const plan = state.openPlanId && plans.find(p => p.id === state.openPlanId);
+    if (plan && plan.tipo === 'pintura') renderDetail(plan);
+  } catch (e) { /* ainda sem a tabela, ou sem rede: fica o que havia */ }
+}
+// null = nada a dizer; completa = a OV já foi toda entregue; senão faltam menos
+// do que a linha pede
+function situacaoOv(i) {
+  if (!pinturaOvIdx || pinturaFeita(i)) return null;
+  const o = pinturaOvIdx.get(chaveOv(i.ov, i.model));
+  if (!o || !(o.e > 0)) return null;
+  if (o.e >= o.p) return { completa: true, ...o };
+  const resta = o.p - o.e;
+  return resta < i.qtyPedida - (i.qtyEntregue || 0) ? { completa: false, resta, ...o } : null;
+}
+function ovCompleta(i) { const s = situacaoOv(i); return !!(s && s.completa); }
+function avisoOvHtml(i) {
+  const s = situacaoOv(i);
+  if (!s) return '';
+  return s.completa ? `<div class="ov-aviso completa">${t('ov_completa', s)}</div>`
+    : `<div class="ov-aviso falta">${t(s.resta === 1 ? 'ov_falta_1' : 'ov_faltam', { n: s.resta, ...s })}</div>`;
+}
 
 // Etiqueta do plano: o que falta, em vez de "Em Separação" para tudo
 function estadoPlano(plan, p) {
@@ -5293,8 +5639,10 @@ function renderDetail(plan) {
     ? (i => i.qtyPedida > 0 && i.qtySeparada >= i.qtyPedida)
     : pinturaFeita;
   const feitas = visibleItems.filter(linhaFeita);
-  const porFazer = visibleItems.filter(i => !linhaFeita(i));
-  if (feitas.length && porFazer.length) {
+  // Pintura: linhas de uma OV já toda entregue ficam à parte e não contam como em falta
+  const jaCompletas = plan.tipo === 'pintura' ? visibleItems.filter(ovCompleta) : [];
+  const porFazer = visibleItems.filter(i => !linhaFeita(i) && !jaCompletas.includes(i));
+  if ((feitas.length || jaCompletas.length) && porFazer.length) {
     html += `<div class="secao-titulo">${t(plan.tipo === 'carga' ? 'secao_por_separar' : 'secao_por_fazer', { n: porFazer.length })}</div>`;
   }
   if (plan.tipo === 'carga') {
@@ -5374,6 +5722,11 @@ function renderDetail(plan) {
     }
 
   } // end else pintura
+
+  if (jaCompletas.length) {
+    html += `<div class="secao-titulo">${t('secao_ov_completa', { n: jaCompletas.length })}</div>`;
+    jaCompletas.forEach(item => { html += renderItemRow(item, plan); });
+  }
 
   if (feitas.length) {
     html += `<div class="secao-titulo">${t(plan.tipo === 'carga' ? 'secao_separadas' : 'secao_entregues', { n: feitas.length })}</div>`;
@@ -5790,7 +6143,7 @@ function renderItemRow(item, plan, opts) {
     // Descrição inline para acessórios
     const showDesc = plan.grupo !== 'colunas' && item.desc;
     // Linha por fazer: quantidade grande à direita, botões à largura do cartão
-    const rowClassNovo = ((item.qtySeparada > 0 || item.qtyEntregue > 0) ? 'row-partial' : '') + (proc === 'processo' ? ' row-processo' : '') + (pdm ? ' row-pdm' : '');
+    const rowClassNovo = ((item.qtySeparada > 0 || item.qtyEntregue > 0) ? 'row-partial' : '') + (proc === 'processo' ? ' row-processo' : '') + (pdm ? ' row-pdm' : '') + (ovCompleta(item) ? ' row-ovcompleta' : '');
     return `<div class="item-row ${rowClassNovo}" onclick="openPinturaDescModal('${plan.id}','${item.id}')" style="cursor:pointer;flex-wrap:wrap">
       <div class="item-body" style="flex:1;min-width:0">
         <div class="item-model-row" style="align-items:baseline;flex-wrap:wrap;gap:6px">
@@ -5805,6 +6158,7 @@ function renderItemRow(item, plan, opts) {
         ${badgePendente(item)}
         ${(utilizacaoHtml || tipoPinturaHtml) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:3px">${utilizacaoHtml}${tipoPinturaHtml}</div>` : ''}
         ${faltamHtml}
+        ${avisoOvHtml(item)}
         ${intouchBadge(item, plan)}
       </div>
       <div class="item-status-wrap">${qtyBigHtml}${delBtn}</div>
@@ -5937,6 +6291,7 @@ function updateQtyExcessoUI() {
 }
 
 async function confirmQty() {
+  if (!state.qtyModal) return;   // segundo toque no mesmo Confirmar
   const { planId, itemId, action, base } = state.qtyModal;
   const plan = plans.find(p => p.id === planId);
   const item = plan && plan.items.find(i => i.id === itemId);
@@ -6000,6 +6355,7 @@ async function confirmQty() {
     op.entregas.push({ id: novoUUID(), plan_id: planId, plan_item_id: itemId, quantidade: qty - entrAntes,
                        total_apos: qty, entregue_em: now, entregue_por: u.name, origem: 'app' });
   }
+  state.qtyModal = null;
   await enfileirar(op);
 
   closeModal('modal-qty');
@@ -6014,6 +6370,7 @@ async function confirmQty() {
   const estado = (await enviarFila()).get(op.id);
   // O material sai fisicamente da cesta sempre que a quantidade separada sobe.
   // Se a separação deu conflito não se pede baixa: o operador vai refazê-la.
+  if (estado === 'ok' && action === 'entr') lerPinturaOv(true);
   if ((estado === 'ok' || estado === 'pendente') && precisaBaixa) abrirBaixaStock(plan, item, sepDepois - sepAntes);
 }
 
@@ -6128,6 +6485,12 @@ async function enviarOperacao(op) {
     if (!a) return { estado: 'apagada' };
     const jaGravada = ['qty_separada', 'qty_entregue'].every(k => !(k in op.campos) || a[k] === op.campos[k]);
     if (!jaGravada) return { estado: 'conflito', atual: a };
+    // Só é a nossa gravação (com a resposta perdida) se a hora também for a
+    // nossa. Se não for, a mesma entrega já ficou registada por outro toque ou
+    // outro aparelho: registá-la outra vez contava-a a dobrar (OV 2610747, 17/12)
+    const nossa = op.campos.entregue_em && a.entregue_em
+      && new Date(op.campos.entregue_em).getTime() === new Date(a.entregue_em).getTime();
+    if (op.entregas.length && !nossa) { op.entregas = []; return { estado: 'ok' }; }
   }
   if (op.entregas.length) {
     await pedidoFila('POST', '/entregas_pintura', op.entregas, 'return=minimal,resolution=ignore-duplicates');
@@ -7657,6 +8020,7 @@ async function serrCarregar() {
       serr.plano = (plano || []).map(serrDoPlano);
       serr.auto = await serrCarregarAuto().catch(() => serr.auto || []);
       serr.lido = new Date();
+      atualizarHoraLeitura();
     } catch (e) {
       showToast('Serralharia: ' + e.message);
     } finally {
@@ -8333,6 +8697,35 @@ function serrAdminRender() {
     <div class="serr-dl">${dias.map(x => `<span>${nomesDia[x.d.getDay()]} ${x.d.getDate()}</span>`).join('')}</div>
     <div class="serr-leg"><span><i style="background:var(--primary)"></i>Linha</span><span><i style="background:#f97316"></i>Parque (stock)</span><span><i style="background:#a855f7"></i>Pintura / expedição / Belux</span></div></div>`;
 
+  // Pendentes por idade (dias desde que entraram)
+  const idade = p => Math.max(0, Math.floor((agora - new Date(p.rejeitado_em).getTime()) / 86400000));
+  const faixas = [['Até 3 dias', 0, 3], ['4 a 7 dias', 4, 7], ['Mais de 7 dias', 8, Infinity]].map(([nome, a, b]) => {
+    const l = pend.filter(p => idade(p) >= a && idade(p) <= b);
+    return { nome, n: l.length, q: l.reduce((s, p) => s + p.resta, 0), velha: a > 7 };
+  });
+  h += `<div class="serr-bloco"><h3>Pendentes por idade</h3>
+    <table class="serr-tab"><tr><th>Há quanto tempo</th><th class="r">Linhas</th><th class="r">Colunas</th></tr>
+    ${faixas.map(f => `<tr style="${f.velha && f.n ? 'color:var(--danger);font-weight:700' : ''}"><td>${f.nome}</td><td class="r">${f.n}</td><td class="r">${f.q}</td></tr>`).join('')}</table>
+    ${pend.length ? `<div class="serr-sub" style="margin-top:8px">Mais antigo: <b>${escHtml(pend[0].modelo || '—')}</b>${pend[0].ov ? ' · OV ' + escHtml(pend[0].ov) : ''}, há ${velho} dias</div>` : ''}</div>`;
+
+  // Motivos dos últimos 30 dias: o que entrou e ainda está por fazer, mais o que
+  // já se fez (o feito já vem descontado dos pendentes, não conta duas vezes)
+  const desde30 = agora - 30 * 86400000, motivos = {}, zonas = {};
+  const juntar = (m, q, z) => {
+    if (!q) return;
+    m = m || 'Outro';
+    motivos[m] = (motivos[m] || 0) + q;
+    if (m === 'Amassada') { z = z || 'sem zona indicada'; zonas[z] = (zonas[z] || 0) + q; }
+  };
+  pend.filter(p => new Date(p.rejeitado_em).getTime() >= desde30).forEach(p => juntar(p.motivo, p.resta, p.zona_amassadela));
+  conc.filter(t => new Date(t.fim).getTime() >= desde30).forEach(t => juntar(t.trabalho, t.quantidade || 0, t.zona_amassadela));
+  const listaM = Object.entries(motivos).sort((a, b) => b[1] - a[1]), totM = listaM.reduce((s, x) => s + x[1], 0);
+  h += `<div class="serr-bloco"><h3>Motivos <span class="serr-sub">(últimos 30 dias, por fazer e feitos)</span></h3>
+    ${listaM.length ? `<table class="serr-tab"><tr><th>Motivo</th><th class="r">Colunas</th><th class="r">%</th></tr>
+    ${listaM.map(([m, q]) => `<tr><td>${escHtml(m)}</td><td class="r">${q}</td><td class="r">${Math.round(q / totM * 100)}</td></tr>`).join('')}</table>
+    ${motivos.Amassada ? `<div class="serr-sub" style="margin-top:8px">Amassadas: ${Object.entries(zonas).sort((a, b) => b[1] - a[1]).map(([z, q]) => q + ' ' + escHtml(z.charAt(0).toLowerCase() + z.slice(1))).join(' · ')}</div>` : ''}`
+      : '<div class="serr-sub">Nada nos últimos 30 dias.</div>'}</div>`;
+
   // Tempo real por trabalho, últimas 4 semanas
   const desde4 = agora - 28 * 86400000;
   const porT = {};
@@ -8652,25 +9045,29 @@ function escolherTurno(user, btn) {
   document.getElementById('turno-erro').style.display = 'none';
   const pin = document.getElementById('turno-pin'); pin.value = ''; pin.focus();
 }
-function confirmarTurno() {
+async function confirmarTurno() {
+  if (aEntrar) return;
   const pinEl = document.getElementById('turno-pin');
   const erro = document.getElementById('turno-erro');
   const user = turnoEscolhido, pin = pinEl.value.trim();
   if (!user) { document.getElementById('turno-pin-lbl').style.color = 'var(--danger)'; return; }
-  if (!USERS[user] || USERS[user].pin !== pin) { erro.style.display = 'block'; pinEl.value = ''; pinEl.focus(); return; }
+  erro.style.display = 'none';
+  aEntrar = true;
+  let r;
+  try { r = await autenticar(user, pin); } finally { aEntrar = false; }
+  if (r.estado === 'cancelado') { pinEl.value = ''; return; }
+  if (r.estado !== 'ok') { erro.textContent = textoErroPin(r); erro.style.display = 'block'; pinEl.value = ''; pinEl.focus(); return; }
   const ov = document.getElementById('turno-overlay');
   ov.classList.remove('active'); ov.innerHTML = '';
   const voltar = turnoVoltarParque; turnoVoltarParque = false;
   if (user === state.currentUser.username) {
+    if (r.token) definirSessao(r.token);
     marcarTurno();                                  // horas extra: fica tudo como estava
     if (voltar) window.location.href = PARQUE_URL;
     return;
   }
   doLogout();
-  document.getElementById('login-user').value = user;
-  document.getElementById('login-pin').value = pin;
-  doLogin();
-  document.getElementById('login-pin').value = '';
+  concluirEntrada(user, r.token, pin);
   if (voltar && PARQUE_UTILIZADORES[user]) irParaParque();
 }
 // O primeiro toque depois da troca abre o ecrã em vez de fazer o que tocava
@@ -8695,7 +9092,7 @@ document.addEventListener('click', ev => {
     guardado = utilizadorDoParque();
     if (guardado) { try { localStorage.setItem(SESSAO_KEY, guardado); } catch (e) {} }
   }
-  if (guardado && USERS[guardado]) entrarComo(guardado);
+  if (guardado && USERS[guardado]) { entrarComo(guardado); confirmarSessao(guardado); }
   if (/turno=parque/.test(location.hash)) {
     history.replaceState(null, '', location.pathname + location.search);
     if (state.currentUser && turnoPorConfirmar()) { turnoVoltarParque = true; mostrarTurno(); }
