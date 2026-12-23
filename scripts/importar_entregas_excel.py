@@ -24,6 +24,8 @@ import urllib.request
 
 import openpyxl
 
+from chave import cabecalho  # noqa: E402
+
 SUPABASE_URL = 'https://cpoghfbbawubcmdtmpfj.supabase.co'
 ANON_KEY = ('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwb2do'
             'ZmJiYXd1YmNtZHRtcGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDUzMDYsImV4cCI6MjA5NTk4'
@@ -69,7 +71,7 @@ def importar(grupo, linhas):
     corpo = json.dumps({'p_grupo': grupo, 'p_linhas': linhas}).encode('utf-8')
     req = urllib.request.Request(
         SUPABASE_URL + '/rest/v1/rpc/importar_entregas_excel', data=corpo, method='POST',
-        headers={'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json'})
+        headers={'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY, **cabecalho(), 'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read().decode('utf-8'))
 

@@ -12,6 +12,8 @@ Option Explicit
 
 Private Const SB_RPC As String = "https://cpoghfbbawubcmdtmpfj.supabase.co/rest/v1/rpc/"
 Private Const SB_KEY As String = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwb2doZmJiYXd1YmNtZHRtcGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDUzMDYsImV4cCI6MjA5NTk4MTMwNn0.fdInpb2SViVNmSg7VR0cYDK6qkGROfFm5OWGTBi8ORA"
+' Chave do Excel: a verdadeira so existe na copia local (o repositorio e publico)
+Private Const SB_CHAVE As String = "PREENCHER"
 
 Public Sub ImportarSerralheiro()
     Dim lo As ListObject, txt As String, linhas() As String, c() As String
@@ -97,6 +99,7 @@ Private Function PedidoApp(funcao As String, corpo As String) As String
     h.Open "POST", SB_RPC & funcao, False
     h.setRequestHeader "apikey", SB_KEY
     h.setRequestHeader "Authorization", "Bearer " & SB_KEY
+    h.setRequestHeader "x-chave", SB_CHAVE
     h.setRequestHeader "Content-Type", "application/json"
     h.setRequestHeader "Accept", "application/json"
     h.send corpo

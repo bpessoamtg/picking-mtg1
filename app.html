@@ -2265,15 +2265,15 @@ body.com-aviso-parado .tabs { top: calc(68px + var(--parado-h, 0px)); }
 const USERS = {
   adminbp: { role: 'admin', name: 'Admin BP' },
   adminpc: { role: 'admin', name: 'Admin PC' },
-  Carmona: { pin: '1111', role: 'picker', group: 'acessorios', name: 'Carmona' },
-  Deepak:  { pin: '2222', role: 'picker', group: 'acessorios', name: 'Deepak', lang: 'en' },
-  Bruno:   { pin: '1111', role: 'picker', group: 'colunas', name: 'Bruno' },
+  Carmona: { role: 'picker', group: 'acessorios', name: 'Carmona' },
+  Deepak:  { role: 'picker', group: 'acessorios', name: 'Deepak', lang: 'en' },
+  Bruno:   { role: 'picker', group: 'colunas', name: 'Bruno' },
   // Gestores de produto: só consulta (vê tudo como o admin, não grava nada)
   GP:      { pin: '0000', role: 'viewer', name: 'GP' },
-  Custódio:{ pin: '2222', role: 'picker', group: 'colunas', name: 'Custódio' },
+  Custódio:{ role: 'picker', group: 'colunas', name: 'Custódio' },
   // Serralheiros: só veem o ecrã da serralharia (registo de retrabalhos e alterações)
-  Emerson: { pin: '1111', role: 'serralheiro', name: 'Emerson' },
-  Nuno:    { pin: '2222', role: 'serralheiro', name: 'Nuno' },
+  Emerson: { role: 'serralheiro', name: 'Emerson' },
+  Nuno:    { role: 'serralheiro', name: 'Nuno' },
 };
 
 // =====================================================
@@ -2423,7 +2423,7 @@ const I18N = {
     pin_erro_rede: 'Sem ligação: não foi possível confirmar o PIN. Tente outra vez.',
     pin_bloqueado: 'Demasiadas tentativas erradas. Espere 5 minutos ou fale com o Bruno ou o Pedro.',
     pin_sem: 'Este perfil está sem PIN. Peça ao Bruno ou ao Pedro para o repor.',
-    pin_entrar_de_novo: 'Entre com o seu PIN. Se ainda não criou o novo, use o antigo.',
+    pin_entrar_de_novo: 'Entre com o seu PIN.',
     a_gravar: '⏳ {n} por gravar — a tentar enviar…',
     toast_guardado_offline: '{qty} un. guardadas no tablet — gravam quando a rede voltar',
     baixa_sem_rede: '📡 Sem rede — o stock mostrado é de {hora}. Se a cesta não bater certo, escreve o que lá ficou: a baixa é gravada quando a rede voltar.',
@@ -2821,7 +2821,7 @@ const I18N = {
     pin_erro_rede: 'No connection: the PIN could not be checked. Try again.',
     pin_bloqueado: 'Too many wrong attempts. Wait 5 minutes or talk to Bruno or Pedro.',
     pin_sem: 'This profile has no PIN. Ask Bruno or Pedro to reset it.',
-    pin_entrar_de_novo: 'Log in with your PIN. If you have not created the new one yet, use the old one.',
+    pin_entrar_de_novo: 'Log in with your PIN.',
     a_gravar: '⏳ {n} waiting — trying to send…',
     toast_guardado_offline: '{qty} pcs kept on the tablet — saved when the network is back',
     baixa_sem_rede: '📡 No network — the stock shown is from {hora}. If the basket does not match, type what is left in it: the removal is saved when the network is back.',
@@ -3144,6 +3144,7 @@ async function sbFetch(path, opts = {}) {
     headers,
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   });
+  if (res.status === 401) sessaoRecusada();
   if (!res.ok) {
     const txt = await res.text();
     throw new Error(`HTTP ${res.status}: ${txt}`);
@@ -4289,9 +4290,7 @@ const PARQUE_HANDOFF_KEY = 'parque_sessao_do_picking';
 let parqueSessaoPendente = null;
 
 // PIN próprio (2026-12-22): cada pessoa cria o seu, de 4 números, e quem o
-// confere é o servidor (sql/pintura_ov_e_login.sql). Os PIN antigos, os que
-// estão no código da página, só servem para entrar uma última vez e criar o
-// novo. O PIN dos administradores abre também os perfis dos operadores. A
+// confere é o servidor (sql/pintura_ov_e_login.sql). O PIN dos administradores abre também os perfis dos operadores. A
 // sessão segue em cada pedido, para se poderem fechar os dados a quem não entrou.
 const TOKEN_KEY = 'picking_sessao';
 const APARELHO_KEY = 'picking_aparelho';
@@ -4327,14 +4326,11 @@ async function rpcLogin(fn, corpo, headers) {
 async function autenticar(user, pin) {
   const u = USERS[user];
   if (!u) return { estado: 'errado' };
-  const antigo = u.pin === pin;
-  const livre = u.role === 'viewer' && (pin === '' || antigo);   // a consulta entra sem PIN enquanto não lhe puserem um
+  const livre = u.role === 'viewer' && (pin === '' || pin === u.pin);   // a consulta entra sem PIN enquanto não lhe puserem um
   const r = await rpcLogin('picking_entrar', { p_utilizador: user, p_pin: livre ? '' : pin, p_aparelho: esteAparelho() });
-  if (r.estado === 'sem_servidor' || (r.estado === 'rede' && !lerLocal(LOGIN_NOVO_KEY))) {
-    return { estado: antigo || livre ? 'ok' : 'errado' };
-  }
+  if (r.estado === 'sem_servidor') return { estado: 'rede' };
   if (r.estado !== 'criar') return r;
-  if (!r.reposto && !antigo) return { estado: 'errado' };
+  if (!r.reposto) return { estado: 'errado' };   // todos criaram o seu até 2026-12-23: só cria quem foi reposto
   return pedirPinNovo(user);
 }
 
@@ -4419,13 +4415,12 @@ function concluirEntrada(user, token, pin) {
 
 // Ao abrir a app com alguém já lembrado neste aparelho: confirma com o servidor
 // que a sessão ainda vale. Quem nunca criou o PIN novo, ou a quem ele foi
-// reposto, volta ao ecrã de entrada. Sem rede, ou com gravações por enviar, não
-// se tira ninguém.
+// reposto, volta ao ecrã de entrada. Sem rede não se tira ninguém. As gravações
+// por enviar ficam guardadas no aparelho e seguem quando alguém entrar.
 async function confirmarSessao(user) {
   const r = await rpcLogin('picking_quem');
   if (r.estado || r.utilizador === user) return;
-  await carregarFila();
-  if (!state.currentUser || state.currentUser.username !== user || fila.length) return;
+  if (!state.currentUser || state.currentUser.username !== user) return;
   let novo = {};
   if (USERS[user].role === 'viewer') {
     novo = await rpcLogin('picking_entrar', { p_utilizador: user, p_pin: '', p_aparelho: esteAparelho() });
@@ -4445,6 +4440,14 @@ async function confirmarSessao(user) {
   err.textContent = t('pin_entrar_de_novo'); err.style.display = 'block';
 }
 
+// O servidor recusou um pedido por falta de sessão (acabou, ou o PIN foi reposto)
+let aConfirmarSessao = false;
+function sessaoRecusada() {
+  if (aConfirmarSessao || !state.currentUser) return;
+  aConfirmarSessao = true;
+  confirmarSessao(state.currentUser.username).finally(() => { aConfirmarSessao = false; });
+}
+
 // ---------- PIN de acesso (admin, no Dashboard) ----------
 let pinsEstado = null;
 async function lerPinsEstado() {
@@ -4458,7 +4461,7 @@ function pinsHtml() {
   const eu = state.currentUser.username;
   return `<div class="dash-section"><div class="dash-section-title">🔑 PIN de acesso</div>
     <div class="dash-list-card" style="padding:14px">
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Cada operador cria o seu na próxima entrada. O PIN do Bruno e o do Pedro abrem também os perfis dos operadores.</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Quem se esquecer: carregue em Repor PIN e a pessoa cria outro ao entrar. O PIN do Bruno e o do Pedro abrem também os perfis dos operadores.</div>
     ${pinsEstado.filter(p => USERS[p.utilizador]).map(p => {
       const consulta = p.papel === 'consulta';
       const txt = p.tem_pin ? 'PIN criado em ' + serrDdMm(p.criado_em) : consulta ? 'entra sem PIN'
@@ -6468,6 +6471,8 @@ async function pedidoFila(metodo, caminho, corpo, prefer) {
     clearTimeout(limite);
   }
   if (res.status >= 500) { const err = new Error('HTTP ' + res.status); err.rede = true; throw err; }
+  // Sessão acabada: não é uma recusa da gravação, fica na fila até alguém entrar
+  if (res.status === 401) { const err = new Error('HTTP 401'); err.semSessao = true; sessaoRecusada(); throw err; }
   if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + await res.text());
   if (res.status === 204) return null;
   const txt = await res.text();
@@ -6557,6 +6562,7 @@ async function executarEnvioFila() {
     try {
       r = await (op.tipo === 'baixa' ? enviarBaixaOp(op) : enviarOperacao(op));
     } catch (e) {
+      if (e.semSessao) break;                         // idem, até alguém entrar com o PIN
       if (e.rede) { definirLigacao(false); break; }   // fica tudo na fila para a próxima
       r = { estado: 'erro', msg: e.message };
     }
@@ -6675,7 +6681,25 @@ function segundaDaSemana(d) {
 // (mtg1desenho:, programa Documents/desenhos-mtg1) como alternativa.
 // =====================================================
 const DESENHOS_PC = /Windows/.test(navigator.userAgent);
-const DESENHOS_URL = SUPABASE_URL + '/storage/v1/object/public/desenhos-obras/';
+const DESENHOS_BUCKET = 'desenhos-obras';
+// Os desenhos não são públicos (2026-12-23): pede-se ao servidor uma ligação
+// temporária para cada um, válida 2 h (renova-se ao fim de 1 h).
+const ligacoesDesenhos = new Map();   // 'pasta/caminho' -> { url, ate }
+async function assinarDesenhos(pasta, caminhos) {
+  const agora = Date.now();
+  const falta = [...new Set(caminhos)].filter(c => { const l = ligacoesDesenhos.get(pasta + '/' + c); return !l || l.ate < agora; });
+  if (!falta.length) return;
+  const res = await comLimiteDeTempo(fetch(`${SUPABASE_URL}/storage/v1/object/sign/${pasta}`, {
+    method: 'POST', headers: { ...SB_HDR }, body: JSON.stringify({ expiresIn: 7200, paths: falta }) }), 15000);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  (await res.json()).forEach(r => {
+    if (r.signedURL) ligacoesDesenhos.set(pasta + '/' + r.path, { url: encodeURI(SUPABASE_URL + '/storage/v1' + r.signedURL), ate: agora + 3600000 });
+  });
+}
+function ligacaoDesenho(pasta, caminho) {
+  const l = ligacoesDesenhos.get(pasta + '/' + caminho);
+  return l ? l.url : '';
+}
 
 function desArg(v) { return escHtml(String(v || '').replace(/['"\\<>]/g, '').trim()); }
 function desCodigo(c) { return String(c || '').trim().toUpperCase(); }
@@ -6700,11 +6724,14 @@ async function procurarDesenhos(ov, codigos) {
   }
   if (!conds.length) return { processo: [], modelo: [] };
   const rows = await sbFetch(`/desenhos_obras?select=tipo,ov,of,codart,modelo,ordem,titulo,caminho&or=(${conds.join(',')})&order=of.asc,ordem.asc,titulo.asc&limit=200`) || [];
+  if (rows.length) await assinarDesenhos(DESENHOS_BUCKET, rows.map(r => r.caminho));
+  if (rows.some(r => !ligacaoDesenho(DESENHOS_BUCKET, r.caminho))) console.warn('desenhos sem ligação');
+  const comLigacao = r => ligacaoDesenho(DESENHOS_BUCKET, r.caminho);
   const vistos = new Set();
   const unico = r => (vistos.has(r.caminho) ? false : (vistos.add(r.caminho), true));
   return {
-    processo: rows.filter(r => r.tipo === 'processo').filter(unico),
-    modelo: rows.filter(r => r.tipo === 'modelo').filter(unico),
+    processo: rows.filter(r => r.tipo === 'processo').filter(comLigacao).filter(unico),
+    modelo: rows.filter(r => r.tipo === 'modelo').filter(comLigacao).filter(unico),
   };
 }
 
@@ -6718,12 +6745,12 @@ function htmlDesenhos(res, ov, opts = {}) {
   if (proc.length) {
     h += `<div class="des-sec">${t('desenho_processo')}</div>` + proc.map(d => {
       const [a, ...b] = String(d.titulo || '').split(' · ');
-      return link(DESENHOS_URL + d.caminho, '📄', a || ('OF' + (d.of || '')), b.join(' · '), of && d.of === of);
+      return link(ligacaoDesenho(DESENHOS_BUCKET, d.caminho), '📄', a || ('OF' + (d.of || '')), b.join(' · '), of && d.of === of);
     }).join('');
   }
   if (res.modelo.length) {
     h += `<div class="des-sec">${t('desenho_modelo')}</div>` + res.modelo.map(d =>
-      link(DESENHOS_URL + d.caminho, '📐', d.titulo || d.modelo || d.codart, '')).join('');
+      link(ligacaoDesenho(DESENHOS_BUCKET, d.caminho), '📐', d.titulo || d.modelo || d.codart, '')).join('');
   }
   if (opts.manuais && opts.manuais.length) {
     h += `<div class="des-sec">${t('desenho_manuais')}</div>` + opts.manuais.map(m => link(m.url, '📎', m.titulo, '')).join('');
@@ -8022,6 +8049,7 @@ async function serrCarregar() {
       ]);
       serr.pend = pend; serr.trab = trab; serr.resolv = resolv; serr.desenhos = des;
       serr.plano = (plano || []).map(serrDoPlano);
+      if (des.length) await assinarDesenhos(SERR_BUCKET, des.map(d => d.caminho)).catch(() => {});   // ligações da lista do admin
       serr.auto = await serrCarregarAuto().catch(() => serr.auto || []);
       serr.lido = new Date();
       atualizarHoraLeitura();
@@ -8079,7 +8107,7 @@ function serrDesenhosDe(ov, modelo) {
   });
 }
 function serrUrlDesenho(d) {
-  return SUPABASE_URL + '/storage/v1/object/public/' + SERR_BUCKET + '/' + encodeURIComponent(d.caminho);
+  return ligacaoDesenho(SERR_BUCKET, d.caminho);
 }
 // Desenhos copiados da rede (processo da OF e desenho do modelo, ver DESENHOS):
 // índice dos pendentes, para saber de antemão onde há desenho
@@ -8114,13 +8142,15 @@ function serrBotaoDesenho(ov, modelo, grande, of, material) {
 // modelo e os carregados à mão
 async function serrVerDesenhos(ov, modelo, of, material) {
   registarUso('serr_desenho');
-  const manuais = serrDesenhosDe(ov, modelo).map(d => ({ url: serrUrlDesenho(d), titulo: d.titulo || d.modelo || ('OV ' + d.ov) }));
+  const aMao = serrDesenhosDe(ov, modelo);
   ov = String(ov || '').replace(/\D/g, '');
   document.getElementById('desenhos-titulo').textContent = [ov ? 'OV ' + ov : '', modelo || ''].filter(Boolean).join(' · ') || 'Desenhos';
   const corpo = document.getElementById('desenhos-corpo');
   corpo.innerHTML = `<div class="des-vazio">${t('desenho_a_procurar')}</div>`;
   openModal('modal-desenhos');
   let res = { processo: [], modelo: [] };
+  if (aMao.length) await assinarDesenhos(SERR_BUCKET, aMao.map(d => d.caminho)).catch(() => {});
+  const manuais = aMao.map(d => ({ url: serrUrlDesenho(d), titulo: d.titulo || d.modelo || ('OV ' + d.ov) })).filter(m => m.url);
   try { res = await procurarDesenhos(ov, [modelo, material]); }
   catch (e) { if (!manuais.length) { corpo.innerHTML = `<div class="des-vazio">${t('desenho_erro')}</div>`; return; } }
   corpo.innerHTML = htmlDesenhos(res, ov, { of, manuais, semPasta: true });
@@ -8881,7 +8911,7 @@ async function serrEnviarPdf(f, ov, modelo, titulo, btn) {
   try {
     const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${SERR_BUCKET}/${caminho}`, {
       method: 'POST',
-      headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/pdf', 'x-upsert': 'false' },
+      headers: { ...SB_HDR, 'Content-Type': 'application/pdf', 'x-upsert': 'false' },
       body: f,
     });
     if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + (await r.text()).slice(0, 200));
@@ -8902,8 +8932,9 @@ async function serrApagarDesenho(id) {
   const d = serr.desenhos.find(x => x.id === id);
   if (!d || !confirm('Apagar este desenho? Deixa de aparecer nos telemóveis.')) return;
   try {
-    await fetch(`${SUPABASE_URL}/storage/v1/object/${SERR_BUCKET}/${d.caminho}`, {
-      method: 'DELETE', headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON } });
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${SERR_BUCKET}/${d.caminho}`, {
+      method: 'DELETE', headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON, 'x-sessao': SB_HDR['x-sessao'] || '' } });
+    if (!r.ok && r.status !== 404 && !/not.?found/i.test(await r.text())) throw new Error('HTTP ' + r.status);
     await sbFetch('/serr_desenhos?id=eq.' + id, { method: 'DELETE' });
     await serrCarregar();
   } catch (e) { showToast('Não apagou: ' + e.message); }

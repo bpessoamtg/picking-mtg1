@@ -25,6 +25,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from chave import cabecalho  # noqa: E402
+
 SUPABASE_URL = 'https://cpoghfbbawubcmdtmpfj.supabase.co'
 ANON_KEY = ('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwb2do'
             'ZmJiYXd1YmNtZHRtcGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDUzMDYsImV4cCI6MjA5'
@@ -36,7 +38,7 @@ NAO_PECA = re.compile(r'^(CI100000G|CIDIV|DTP|ID\d)')
 
 
 def pedido(metodo, caminho, corpo=None):
-    h = {'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json'}
+    h = {'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY, **cabecalho(), 'Content-Type': 'application/json'}
     if metodo == 'PATCH':
         h['Prefer'] = 'return=minimal'
     dados = json.dumps(corpo).encode() if corpo is not None else None

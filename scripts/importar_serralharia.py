@@ -18,6 +18,8 @@ import sys
 import urllib.error
 import urllib.request
 
+from chave import cabecalho  # noqa: E402
+
 SUPABASE_URL = 'https://cpoghfbbawubcmdtmpfj.supabase.co'
 ANON_KEY = ('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwb2do'
             'ZmJiYXd1YmNtZHRtcGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MDUzMDYsImV4cCI6MjA5'
@@ -32,7 +34,7 @@ TRABALHOS = {
 
 
 def rpc(funcao, corpo):
-    h = {'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json'}
+    h = {'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY, **cabecalho(), 'Content-Type': 'application/json'}
     req = urllib.request.Request(SUPABASE_URL + '/rest/v1/rpc/' + funcao,
                                  data=json.dumps(corpo).encode(), headers=h, method='POST')
     try:
