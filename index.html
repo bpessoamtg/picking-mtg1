@@ -8390,7 +8390,7 @@ function serrRenderIniciar() {
   document.getElementById('serr-iniciar-corpo').innerHTML = `
     <div class="modal-top"><div class="modal-title">Iniciar trabalho</div><button class="btn-close" onclick="closeModal('modal-serr-iniciar')">✕</button></div>
     <div><span class="serr-mod" style="font-size:18px">${modeloHtml(p.modelo)}</span>${serrAcab(p.acabamento)}</div>
-    <div class="serr-sub">${serrDocs(p.ov, p.of)} · rejeitada na linha a ${serrDdMm(p.rejeitado_em)}</div>
+    <div class="serr-sub">${serrDocs(p.ov, p.of)}${p.fonte === 'plano' ? '' : ` · rejeitada na linha a ${serrDdMm(p.rejeitado_em)}`}</div>
     ${p.obs ? `<div class="serr-obs">💬 ${p.fonte === 'plano' ? 'Plano' : 'Linha'}: ${escHtml(p.obs)}</div>` : ''}
     ${p.fonte === 'plano' ? `<div class="serr-sub">Stock Modificado · ${escHtml(p.plano)}</div>${serrBotaoDesenho(p.ov, p.modelo, true, p.of, p.material)}` : ''}
     <div class="serr-lbl">Trabalho</div>
